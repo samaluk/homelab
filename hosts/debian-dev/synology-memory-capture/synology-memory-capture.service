@@ -1,0 +1,10 @@
+[Unit]
+Description=Read one Synology memory and storage sample
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/.local/lib/synology-memory-capture/capture.py collect
+StateDirectory=synology-memory-capture
+StateDirectoryMode=0700
+UMask=0077
+TimeoutStartSec=40
