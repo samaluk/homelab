@@ -116,3 +116,50 @@ application data under `/srv`. A Periphery restart does not restart application
 containers. Coordinate Docker restarts separately because they may interrupt
 Compose workloads. Review agent upgrades alongside the installed Core version
 and verify the new release checksum before replacing the binary.
+
+## Synology memory capture
+
+The [capture files](synology-memory-capture/) run on Debian as a user systemd
+timer, using the existing `synology` SSH alias in batch mode. The remote Python
+sampler reads kernel counters and memory cgroups without sudo. Debian records a
+sample every minute for seven days. A failed SSH attempt is recorded as a gap
+instead of a zero. The collector does not require a running Docker daemon.
+
+Install from this directory on Debian:
+
+```bash
+install -d -m 0700 ~/.local/lib/synology-memory-capture
+install -m 0600 synology-memory-capture/{capture,sample}.py ~/.local/lib/synology-memory-capture/
+install -d ~/.config/systemd/user
+install -m 0644 synology-memory-capture/synology-memory-capture.{service,timer} ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now synology-memory-capture.timer
+systemctl --user start synology-memory-capture.service
+```
+
+The timer uses the persistent user manager, which requires lingering when the
+operator signs out. Samples and the start timestamp are in
+`~/.local/state/synology-memory-capture/`. Use a fresh state directory for a
+new measurement campaign so reports do not mix capture periods.
+
+Print a summary of the first day or week on Debian:
+
+```bash
+/usr/bin/python3 ~/.local/lib/synology-memory-capture/capture.py report --hours 24
+/usr/bin/python3 ~/.local/lib/synology-memory-capture/capture.py report --hours 168
+```
+
+The report uses `dm-0` for the current data volume. Use `--device` to select
+another device from the samples. Compare sustained paging and reclaim with
+volume latency and Docker process changes. Use service logs, DSM task history,
+and Komodo updates to confirm what ran at the same times. On older DSM kernels
+that omit `MemAvailable`, `MemFree` is reported separately from cached memory
+and should not be treated as total headroom.
+
+Container samples use Docker IDs. To label the reports, save a JSON object of
+full container IDs to names as `container-names.json` in the state directory.
+Get the pairs from Komodo's `ListDockerContainers` for `Local` and retain
+previous IDs when refreshing the map after a redeploy. After the seven-day
+capture, disable the timer with
+`systemctl --user disable --now synology-memory-capture.timer`. The samples
+remain on Debian.
