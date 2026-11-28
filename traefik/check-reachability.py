@@ -11,8 +11,8 @@ import socket
 import ssl
 from pathlib import Path
 
-HOSTS = """actual-ical-maluk actual-ics actual-tap-py actualtap bazarr bentopdf
-budget changedetection dsm firefly freshrss home immich infisical jellyfin
+HOSTS = """actual-ical-maluk actual-ics actual-tap-py actualtap bazarr
+budget dsm firefly freshrss home immich infisical jellyfin
 komodo lidarr llm maintainerr minecraft miniflux ntfy opencode overseerr pihole
 plex portainer prowlarr qbittorrent radarr reports resume seerr sonarr t3code
 tautulli trek uptime-kuma wizarr""".split()

@@ -15,8 +15,6 @@ Docker Compose stacks for a personal homelab, deployed with [Komodo](https://kom
 |-----------|---------|
 | `actual-budget` | Actual Budget, iCal export, Fintual sync |
 | `bazarr` | Bazarr subtitles |
-| `bentopdf` | BentoPDF |
-| `changedetection` | ChangeDetection.io |
 | `cli-proxy-scoped` | Personal and Work CLIProxyAPI instances with separate credential stores |
 | `executor` | Executor v2 apps and MCP server on Debian, accessed over Tailscale |
 | `home-assistant` | Home Assistant |
