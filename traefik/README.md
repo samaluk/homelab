@@ -249,7 +249,7 @@ Expected login redirects or authentication responses count as reachability;
 connection failures and unexpected proxy 5xx responses do not.
 
 Use `python3 traefik/check-reachability.py --websockets --output results.json`
-for the 39-hostname inventory and unauthenticated WebSocket handshakes. Retired
+for the hostname inventory and unauthenticated WebSocket handshakes. Retired
 routes are reported separately and do not hide failures on active routes.
 Run `gh workflow run verify-public-ingress.yml --ref main` for the same check
 from a GitHub-hosted runner outside the LAN. The manual workflow uses public
