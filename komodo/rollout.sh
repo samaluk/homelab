@@ -61,17 +61,21 @@ while IFS= read -r image; do
 done <<< "$images"
 
 require_recent_backup() {
-  local now cutoff dump server_dump stack_time server_time
+  local LC_ALL=C now cutoff index folder stack_dump server_dump stack_time server_time
+  local -a folders=( "$1"/????-??-??_??-??-?? )
   now="$(date +%s)"
   cutoff=$((now - 36 * 60 * 60))
-  for dump in "$1"/*/Stack.gz; do
-    server_dump="${dump%/*}/Server.gz"
-    [[ -s "$dump" && -s "$server_dump" ]] || continue
-    stack_time="$(stat -c %Y "$dump")" || continue
+  for ((index=${#folders[@]}-1; index>=0; index--)); do
+    folder="${folders[index]}"
+    [[ "${folder##*/}" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{2}-[0-9]{2}-[0-9]{2}$ ]] || continue
+    stack_dump="$folder/Stack.gz"
+    server_dump="$folder/Server.gz"
+    [[ -s "$stack_dump" && -s "$server_dump" ]] || continue
+    stack_time="$(stat -c %Y "$stack_dump")" || continue
     server_time="$(stat -c %Y "$server_dump")" || continue
     if (( stack_time > cutoff && stack_time <= now && server_time > cutoff && server_time <= now )) &&
-      gzip -t "$dump" "$server_dump" 2>/dev/null; then
-      echo 'Existing Core database backup passed the 36-hour freshness check'
+      gzip -t "$stack_dump" "$server_dump" 2>/dev/null; then
+      printf 'Verified Core database backup: --restore-folder /backups/%s\n' "${folder##*/}"
       return
     fi
   done

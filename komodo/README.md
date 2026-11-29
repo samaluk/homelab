@@ -18,8 +18,9 @@ are separate maintenance and are not part of this workflow.
 Once enabled, a merge that updates the pins starts **Upgrade Komodo**. The
 workflow uses tailnet SSH independently of Core, checks both hosts and pulls
 both sets of images before making changes. When the Core image changes,
-it checks that an existing scheduled backup has readable Stack and Server
-dumps less than 36 hours old. It stops before applying if no backup passes.
+it looks for the newest scheduled backup with readable Stack and Server dumps
+less than 36 hours old and logs the exact restore folder. It stops before
+applying if no backup passes.
 Periphery-only upgrades skip this check. The workflow only applies Core and
 local Periphery on Synology. It waits for Core and `Local` to
 report the target version before upgrading Debian. Both agents must report
@@ -97,9 +98,11 @@ sudo systemctl disable periphery.service
 
 Disable the repository opt-in if a rollout fails repeatedly. A failure after
 Core is recreated is not automatically rolled back: an older Core may not
-read a newer database schema. Preserve the verified backup and review the
-[Komodo restore instructions](https://komo.do/docs/setup/backup#restore) before
-rolling back a release. Do not delete or recreate the database volumes.
+read a newer database schema. Preserve the dated backup identified by the
+rollout log and review the [Komodo restore instructions](https://komo.do/docs/setup/backup#restore).
+If restoring, pass the logged `--restore-folder /backups/<timestamp>` explicitly
+to `km database restore` inside Core; the newest folder on disk may not be the
+one that passed the check. Do not delete or recreate the database volumes.
 
 For direct host recovery, use Compose with manifests from a trusted known-good
 commit, preserving `-p komodo` and `--env-file /volume1/docker/komodo/compose.env`

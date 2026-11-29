@@ -99,6 +99,7 @@
       "groupName": "Komodo Core and Periphery",
       "versioning": "semver",
       "allowedVersions": "/^\\d+\\.\\d+\\.\\d+$/",
+      "separateMajorMinor": false,
       "automergeType": "pr",
       "automerge": false
     },
