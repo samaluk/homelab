@@ -77,6 +77,33 @@
     },
     {
       "matchFileNames": [
+        "komodo/compose.synology.yaml"
+      ],
+      "matchPackageNames": [
+        "ghcr.io/ferretdb/ferretdb",
+        "ghcr.io/ferretdb/postgres-documentdb"
+      ],
+      "description": "Komodo's database pair is upgraded separately in a reviewed maintenance window.",
+      "enabled": false
+    },
+    {
+      "matchFileNames": [
+        "komodo/compose.synology.yaml",
+        "komodo/compose.debian.yaml"
+      ],
+      "matchPackageNames": [
+        "ghcr.io/moghtech/komodo-core",
+        "ghcr.io/moghtech/komodo-periphery"
+      ],
+      "description": "Keep Core and both agents on one release and require a PR review before control-plane changes.",
+      "groupName": "Komodo Core and Periphery",
+      "versioning": "semver",
+      "allowedVersions": "/^\\d+\\.\\d+\\.\\d+$/",
+      "automergeType": "pr",
+      "automerge": false
+    },
+    {
+      "matchFileNames": [
         "immich/compose.yaml"
       ],
       "matchPackageNames": [

@@ -1,0 +1,121 @@
+name: Upgrade Komodo
+
+on:
+  pull_request:
+    paths:
+      - 'komodo/**'
+      - '.github/workflows/komodo-upgrade.yml'
+      - '.github/scripts/verify-komodo-version.ts'
+      - 'renovate.json'
+  push:
+    branches: [main]
+    paths:
+      - 'komodo/compose.*.yaml'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Prepare (pull only) or apply the pins from main
+        type: choice
+        default: prepare
+        options: [prepare, apply]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.pins.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate the coordinated pins and scripts
+        id: pins
+        run: |
+          set -euo pipefail
+          version="$(bash komodo/check-pins.sh)"
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+          shellcheck komodo/*.sh
+          docker compose -f komodo/compose.debian.yaml config --quiet
+
+  deploy:
+    needs: validate
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' && vars.KOMODO_UPGRADES_ENABLED == 'true'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    concurrency:
+      group: komodo-production
+      cancel-in-progress: false
+    environment: komodo-production
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      SYNOLOGY_TARGET: ${{ vars.KOMODO_SYNOLOGY_SSH }}
+      DEBIAN_TARGET: ${{ vars.KOMODO_DEBIAN_SSH }}
+      VERSION: ${{ needs.validate.outputs.version }}
+      MODE: ${{ inputs.mode || 'apply' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Reject superseded pins
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin main
+          if ! git diff --quiet HEAD FETCH_HEAD -- komodo/compose.synology.yaml komodo/compose.debian.yaml; then
+            echo 'A newer set of Komodo pins is already on main.' >&2
+            exit 1
+          fi
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.5
+      - run: bun install --frozen-lockfile
+      - name: Join the tailnet
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          oauth-client-id: ${{ vars.KOMODO_TAILSCALE_CLIENT_ID }}
+          audience: ${{ vars.KOMODO_TAILSCALE_AUDIENCE }}
+          tags: tag:komodo-ci
+      - name: Set up SSH
+        env:
+          PRIVATE_KEY: ${{ secrets.KOMODO_UPGRADE_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.KOMODO_UPGRADE_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          umask 077
+          : "${PRIVATE_KEY:?Missing upgrade SSH key}" "${KNOWN_HOSTS:?Missing pinned SSH host keys}"
+          KOMODO_SSH_DIR="$(mktemp -d "$RUNNER_TEMP/komodo-ssh.XXXXXXXX")"
+          printf 'KOMODO_SSH_DIR=%s\n' "$KOMODO_SSH_DIR" >> "$GITHUB_ENV"
+          printf '%s\n' "$PRIVATE_KEY" > "$KOMODO_SSH_DIR/key"
+          printf '%s\n' "$KNOWN_HOSTS" > "$KOMODO_SSH_DIR/known_hosts"
+      - name: Prepare both hosts before changing either
+        run: |
+          set -euo pipefail
+          bash komodo/remote.sh synology prepare "$SYNOLOGY_TARGET"
+          bash komodo/remote.sh debian prepare "$DEBIAN_TARGET"
+      - name: Upgrade Core and local Periphery
+        if: env.MODE == 'apply'
+        run: bash komodo/remote.sh synology apply "$SYNOLOGY_TARGET"
+      - name: Verify Core and upgrade Debian Periphery
+        if: env.MODE == 'apply'
+        env:
+          KOMODO_URL: ${{ secrets.KOMODO_URL }}
+          KOMODO_API_KEY: ${{ secrets.KOMODO_API_KEY }}
+          KOMODO_API_SECRET: ${{ secrets.KOMODO_API_SECRET }}
+        run: |
+          set -euo pipefail
+          bun .github/scripts/verify-komodo-version.ts "$VERSION" Local
+          bash komodo/remote.sh debian apply "$DEBIAN_TARGET"
+          bun .github/scripts/verify-komodo-version.ts "$VERSION" Local debian-dev
+      - name: Remove SSH files
+        if: always()
+        run: |
+          if [[ -n "${KOMODO_SSH_DIR:-}" ]]; then
+            rm -rf -- "$KOMODO_SSH_DIR"
+          fi
