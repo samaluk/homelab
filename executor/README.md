@@ -26,23 +26,18 @@ domain, and using the dashboard origin as the app base would produce
 unresolvable subdomains. Apps that include a web page report `no_app_domain`;
 their tools remain usable. Adding an app domain is separate infrastructure work.
 
-V2 does not read v1's `EXECUTOR_BOOTSTRAP_ADMIN_*` variables. A fresh v2 database
-requires first-administrator and organization setup. Complete that setup before
-handing the instance to clients; later users need an invitation. Keep the legacy
-bootstrap credentials in Infisical for v1 rollback, not as v2 runtime settings.
-Use the UI's Connect instructions to authorize MCP clients through browser
-sign-in. Do not put an administrator password in agent configuration.
+A fresh database requires first-administrator and organization setup in the
+Web UI. Invite additional users there. Use the UI's Connect instructions to
+authorize MCP clients through browser sign-in. Do not put an administrator
+password in agent configuration.
 
-Private-network access from app code remains disabled through
+Private-network access from app code is disabled through
 `EXECUTOR_APPS_ALLOW_PRIVATE_FETCH=false`. Host-side MCP import and OAuth requests
 use upstream's default public-network restrictions; no private-origin allowlist
-is configured. V1's local-network and stdio flags do not apply to v2 and are not
-passed through. Review any network capability change through a PR.
+is configured. Review any network capability change through a PR.
 
-The beta image includes upstream PostHog usage-analytics configuration. Compose
-sets `EXECUTOR_DISABLE_ANALYTICS=1` to prevent that new outbound analytics traffic.
-The local telemetry collector still uses `/app/motel-data`. Beta.79 leaves
-the older Motel data in place and stores new telemetry separately.
+Compose disables outbound usage analytics with `EXECUTOR_DISABLE_ANALYTICS=1`.
+Local telemetry uses `/app/motel-data`.
 
 ## Secrets and deployment
 
@@ -52,17 +47,14 @@ Infisical **prod /executor** must contain:
 - `BETTER_AUTH_SECRET`: a stable session secret of at least 32 characters.
 
 Compose maps `EXECUTOR_WEB_BASE_URL` to v2's `BETTER_AUTH_URL`. On first boot v2
-generates `/app/data/encryption.key` and reuses it on later boots. Back it up with
-the database. V1's `EXECUTOR_SECRET_KEY` is not a v2 encryption-key setting;
-retain it and the legacy bootstrap variables in Infisical for rollback.
+generates `/app/data/encryption.key` and reuses it on later boots. Keep it with
+the database.
 
 The Komodo stack uses the shared `homelab` linked repo, branch `main`, run
-directory `executor`, and `compose.yaml`. Also watch `deploy-with-backup.sh`
-for changes requiring a redeploy.
-Set Komodo to pull images before deploying and wrap the `up` command with
-`bash ./deploy-with-backup.sh [[COMPOSE_COMMAND]]`. Add
-`--wait --wait-timeout 180` to the Compose up arguments so Komodo records a
-failure if the updated container fails its health check.
+directory `executor`, and watches `compose.yaml`. Use the default Compose
+command without a wrapper. Pull images before deploying and keep
+`--wait --wait-timeout 180` so Komodo records a deploy as failed when the
+container does not become healthy.
 
 Keep independent Komodo image auto-updates disabled. Renovate uses SemVer to
 order the numbered `2.0.0-beta.N` tags and automerges updates within that
@@ -87,10 +79,8 @@ maintenance. Provision both v2 bind mounts as UID/GID **1000:1000**, mode 0700:
 - `/srv/executor-v2` → `/app/data`: PGlite, app source/builds/data, and encryption key.
 - `/srv/executor-v2-motel` → `/app/motel-data`: telemetry, separate from product data.
 
-The image's unprivileged user is `1000:1000`; Compose sets it explicitly so the
-entrypoint does not need to start as root. Preserve existing ownership and
-contents on subsequent deployments. The legacy `/srv/executor` directory belongs
-to **65532:65532** and must remain untouched for rollback.
+Compose runs Executor as `1000:1000`. Preserve the data directories and their
+ownership across deployments.
 
 Tailscale Serve configuration is host state, separate from Compose. On Debian,
 restore only Executor's endpoint with:
@@ -102,7 +92,7 @@ sudo tailscale serve --bg --https=8444 http://127.0.0.1:4788
 Existing HTTPS handlers on ports 443 and 8443 belong to other services; preserve
 them. Executor does not join the NAS's Docker networks or need a Traefik route.
 
-## Health, backups, and upgrades
+## Health and upgrades
 
 The native `executor-host health` check requests `/health`; Compose allows
 120 seconds for startup and 30 seconds per probe to account for storage stalls.
@@ -112,42 +102,7 @@ receive an authentication challenge. For desktop sign-in, check that
 `/.well-known/executor` returns `kind: self-host` and advertises the HTTPS origin
 above. Use Komodo for lifecycle operations and stack logs.
 
-On an image change, the Compose wrapper stops Executor after the new image
-has been pulled. It verifies a root-only archive in `/srv/backups/executor`
-containing `/srv/executor-v2`, the encryption key, the session settings, and the
-previous image reference when available. It then runs Compose. If a failure
-leaves the previous container intact, the wrapper restarts it if it was
-running before the attempt. An upgrade that fails after replacing the
-container requires manual recovery. A successful upgrade prunes automatic
-archives older than 30 days.
-
-For maintenance outside this deployment path, stop Executor before taking a
-filesystem backup. Back up telemetry separately if needed. Startup data
-migrations can make data incompatible with the previous image. When rolling
-back, preserve the current data separately and restore the archived data and
-matching keys for the previous image.
-
-## V1 to v2 cutover and rollback
-
-Upstream explicitly requires a new v2 volume: this is **not** an in-place v1
-SQLite migration. The v1 instance was checked before cutover and had one user,
-one organization, and no integrations, connections, registered OAuth applications,
-or tools. V2 starts with fresh product state and needs client authorization again.
-
-Before deploying v2, create a SQLite-consistent backup of v1's `data.db` with the
-SQLite backup API. Retain that snapshot, the v1 Compose file, and its mode-0600
-environment file in a root-only timestamped directory under
-`/srv/backups/executor`. Keep the original `/srv/executor` directory and legacy
-Infisical secrets unchanged. Provision the separate v2 directories above, merge
-the source change, then let the GitHub workflow deploy through Komodo. The
-Tailscale Serve configuration and client endpoint do not change.
-
-To return to v1, take a fresh offline v2 backup first. Remove the Compose
-wrapper and its watched-file entry in Komodo, then restore v1's Compose setup
-through a PR. Keep the shared Infisical hook in place.
-The v1 image uses its original `/srv/executor` bind mount and Infisical keys.
-Keep the v2 directories for recovery. If the original v1 database is damaged,
-stop the stack through Komodo before restoring its consistent snapshot and
-matching secrets with ownership `65532:65532`.
-
-Upstream reference: [self-host v2 beta instructions](https://github.com/UsefulSoftwareCo/executor/blob/executor%402.0.0-beta.79/apps/hosted/self-host/README.md).
+Deploys use the existing data directories and do not create or require
+backups. Startup migrations can make the existing database incompatible with
+an older image, so reverting an image pin does not necessarily roll back the
+data.

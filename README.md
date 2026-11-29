@@ -102,7 +102,7 @@ Stacks with required secrets beyond host bind-mount paths:
 | Folder | Variables |
 |--------|-----------|
 | `actual-budget` | `ACTUAL_*`, `FINTUAL_*`, `GMAIL_*` |
-| `executor` | `EXECUTOR_WEB_BASE_URL`, `BETTER_AUTH_SECRET`; retain legacy v1 secrets for rollback |
+| `executor` | `EXECUTOR_WEB_BASE_URL`, `BETTER_AUTH_SECRET` |
 | `icloudpd` | `APPLE_USERNAME`, `ICLOUD_DATA_PATH`, `ICLOUD_SHARED_LIBRARY_ID` |
 | `immich` | `DB_*`, `UPLOAD_LOCATION`, `ICLOUD_EXTERNAL_LIBRARY_PATH` |
 | `jellyfin` | `JELLYFIN_PUBLISHED_SERVER_URL` |

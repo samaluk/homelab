@@ -7,10 +7,9 @@ description: Use this skill when working in this homelab repo and needing to ins
 
 This repo deploys Docker Compose stacks to the user's Synology host via Komodo. Use **homelab-komodo** for deploy/restart/pull and Komodo-side config; use this skill for SSH + Docker inspection on the host, then read stack-local documentation for service-specific commands.
 
-The **Komodo Core + Periphery** project and its private `compose.env` live on
-the NAS at `/volume1/docker/komodo`. See the [control-plane runbook](../../../komodo/README.md)
-for the Git-managed manifest and activation steps. The original
-`ferretdb.compose.yaml` is the pre-adoption manifest.
+The Komodo control plane uses the Compose project `komodo` on the NAS.
+Follow the [control-plane runbook](../../../komodo/README.md) for its
+Compose paths, rollout and recovery.
 
 ## Workflow
 

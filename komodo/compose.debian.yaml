@@ -5,8 +5,6 @@ services:
       - /etc/komodo:/etc/komodo
       - /var/run/docker.sock:/var/run/docker.sock
       - /proc:/proc:ro
-      - /srv/executor-v2:/srv/executor-v2:ro
-      - /srv/backups/executor:/srv/backups/executor
     environment:
       PERIPHERY_CONFIG_PATHS: /etc/komodo/periphery.config.toml
       PERIPHERY_PRIVATE_KEY: file:/etc/komodo/keys/periphery.key
