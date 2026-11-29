@@ -57,8 +57,8 @@ the database. V1's `EXECUTOR_SECRET_KEY` is not a v2 encryption-key setting;
 retain it and the legacy bootstrap variables in Infisical for rollback.
 
 The Komodo stack uses the shared `homelab` linked repo, branch `main`, run
-directory `executor`, and `compose.yaml`. Register `populate-env.sh` and
-`deploy-with-backup.sh` as watched files requiring a redeploy of `executor`.
+directory `executor`, and `compose.yaml`. Also watch `deploy-with-backup.sh`
+for changes requiring a redeploy.
 Set Komodo to pull images before deploying and wrap the `up` command with
 `bash ./deploy-with-backup.sh [[COMPOSE_COMMAND]]`. Add
 `--wait --wait-timeout 180` to the Compose up arguments so Komodo records a
@@ -74,21 +74,10 @@ Upstream publishes release images only to GHCR. Renovate has no release
 timestamp for this registry, so the one-day release-age delay does not apply.
 Keep both the release tag and digest pinned.
 
-The pre-deploy command uses Komodo's existing Infisical identity references:
-
-```bash
-INFISICAL_CLIENT_ID="[[INFISICAL_CLIENT_ID]]" \
-INFISICAL_CLIENT_SECRET="[[INFISICAL_SECRET]]" \
-INFISICAL_PROJECT_ID="[[INFISICAL_PROJECT_ID]]" \
-INFISICAL_DOMAIN="https://infisical.malukzedan.synology.me" \
-bash ./populate-env.sh
-```
-
-`populate-env.sh` authenticates without a persistent CLI login, exports only
-`/executor`, checks the two required variable names, and atomically installs a mode-0600
-`.env` in the deployment directory. A failed export leaves the previous file
-intact. The identity must be able to read the folder. Do not print the token,
-exported values, or container environment while diagnosing deployment.
+Use the shared [`env_template` pre-deploy hook](../README.md#secrets-infisical).
+Leave Komodo's stack Environment field empty. The hook reads the shared
+Infisical root and `/executor`; the two required values above are checked by
+Compose. A failed fetch leaves the previous `.env` intact.
 
 ## Host setup
 
@@ -102,15 +91,6 @@ The image's unprivileged user is `1000:1000`; Compose sets it explicitly so the
 entrypoint does not need to start as root. Preserve existing ownership and
 contents on subsequent deployments. The legacy `/srv/executor` directory belongs
 to **65532:65532** and must remain untouched for rollback.
-
-Debian needs the native Infisical CLI for the pre-deploy hook. Onboarding used
-**v0.44.2**, installed at `/usr/local/bin/infisical`, from
-[`cli_0.44.2_linux_amd64.tar.gz`](https://github.com/Infisical/cli/releases/tag/v0.44.2)
-with verified archive SHA-256:
-
-```text
-6e8a3b9c4f17e2a95d5934f9bc87b7935927c4cd43dd5f9ba984a89f898022ca
-```
 
 Tailscale Serve configuration is host state, separate from Compose. On Debian,
 restore only Executor's endpoint with:
@@ -163,8 +143,8 @@ the source change, then let the GitHub workflow deploy through Komodo. The
 Tailscale Serve configuration and client endpoint do not change.
 
 To return to v1, take a fresh offline v2 backup first. Remove the Compose
-wrapper and its watched-file entry in Komodo, then revert the migration through
-a PR so Compose, the environment hook, and documentation return together.
+wrapper and its watched-file entry in Komodo, then restore v1's Compose setup
+through a PR. Keep the shared Infisical hook in place.
 The v1 image uses its original `/srv/executor` bind mount and Infisical keys.
 Keep the v2 directories for recovery. If the original v1 database is damaged,
 stop the stack through Komodo before restoring its consistent snapshot and
