@@ -56,6 +56,9 @@ change unless the user explicitly requests an operational intervention.
    a running container.
 6. Open a PR and merge it before expecting Komodo to apply the change.
 
+Keep runbooks current with the system. Remove instructions for retired behavior
+and put change history and rationale in the PR description.
+
 When adding a stack, create `<stack-name>/compose.yaml`, use the same name for
 its Komodo stack and Infisical folder, document unusual setup or recovery steps,
 and add it to the root `README.md` stack table.

@@ -1,11 +1,19 @@
 # Komodo control plane
 
-This directory is not a Komodo-managed stack. It describes the existing
-`komodo` project on Synology and the `komodo-periphery` project on Debian.
-The baseline matches the running Komodo **2.2.0** release and the NAS database
-images. Keep the existing database volumes, keys, bind mounts, and port 9120.
-The NAS's `/volume1/docker/komodo/compose.env` remains on the host; neither this
-repo nor GitHub Actions needs the database credentials.
+This directory contains the Compose manifests for the Komodo control plane.
+Do not register it as a Komodo-managed stack. Synology runs Core and local
+Periphery in Compose project `komodo`. Debian runs Periphery through systemd
+until the cutover to project `komodo-periphery`.
+
+Run `bash komodo/check-pins.sh` to see the release pinned in Git. Check Core
+and the server list in Komodo to see what's running. Merging new pins does
+not install them until the rollout runs.
+
+On Synology, preserve project `komodo`, its database volumes, keys, bind mounts,
+and port 9120. Until the GitHub rollout is active, the NAS uses
+`/volume1/docker/komodo/ferretdb.compose.yaml`. Always pass
+`--env-file /volume1/docker/komodo/compose.env` when running Compose on the NAS.
+Do not copy the database credentials into Git or GitHub Actions.
 
 ## Release flow
 
@@ -33,33 +41,33 @@ a database migration.
 
 ## One-time Debian cutover
 
-During initial rollout, use a trusted checkout of the **2.2.0 baseline** on
-Debian in an approved maintenance window. Confirm Core and the native agent
-are still at the baseline before pulling or stopping the agent. Read the
-[Debian host runbook](../hosts/debian-dev/README.md) first. Preserve
+Use an approved maintenance window and read the
+[Debian host runbook](../hosts/debian-dev/README.md) first. Confirm the native
+agent and Core are on the same release. Switch Periphery to Docker at that
+release, before upgrading either component. If the Git pin differs, use a
+temporary copy of `compose.debian.yaml` with only the image reference changed
+to the exact running tag and its verified registry digest. Preserve
 `/etc/komodo` and the existing container data; the new agent uses the same
 identity, config, outbound Tailscale connection, and Docker daemon. It does
 not publish an inbound port.
 
-Provision the existing Executor backup path if absent. Test the image can read
-the agent configuration, use the shared Infisical hook's JSON support, and
-reach Docker **without starting a second agent**:
+Set `manifest` to the matching manifest's absolute path. Test that the image
+can read the agent configuration, use the shared Infisical hook's JSON support,
+and reach Docker **without starting a second agent**:
 
 ```bash
+manifest="$PWD/komodo/compose.debian.yaml"
 compose=(sudo docker compose -p komodo-periphery --project-directory /etc/komodo \
-  -f "$PWD/komodo/compose.debian.yaml")
-sudo test -d /srv/executor-v2
-sudo test -d /srv/backups/executor || sudo install -d -m 0700 /srv/backups/executor
+  -f "$manifest")
 "${compose[@]}" pull periphery
 "${compose[@]}" run --rm --no-deps --entrypoint bash periphery -ec \
   'test -r /etc/komodo/keys/periphery.key; test -r /etc/komodo/keys/core.pub; perl -MJSON::PP -e 1; docker version >/dev/null'
 ```
 
 Then stop the native service, start Compose, and confirm `debian-dev` shows
-`Ok` and version `2.2.0` in Komodo. Check that Executor's existing container is
-still healthy. Only then disable the native unit, keeping its files for
-rollback. On failure, stop the container before restarting the native unit;
-the two agents must never run concurrently.
+`Ok` at the same release in Komodo. Check that existing workloads are healthy.
+Only then disable the native unit. On failure, stop the container before
+restarting the native unit. The two agents must never run concurrently.
 
 ```bash
 sudo systemctl stop periphery.service
@@ -90,8 +98,8 @@ sudo systemctl disable periphery.service
    directory's access controls too; backups contain credentials.
 5. Dispatch **Upgrade Komodo** on `main` in `prepare` mode. That validates
    Compose against the live hosts and only pulls images. During the initial
-   maintenance window, dispatch `apply` for the pinned baseline. After it
-   succeeds, set repository variable `KOMODO_UPGRADES_ENABLED=true`. Without
+   maintenance window, dispatch `apply` for the release pinned on `main`. After
+   it succeeds, set repository variable `KOMODO_UPGRADES_ENABLED=true`. Without
    this opt-in, future merges will not deploy automatically.
 
 ## Failure and recovery
@@ -107,8 +115,7 @@ one that passed the check. Do not delete or recreate the database volumes.
 For direct host recovery, use Compose with manifests from a trusted known-good
 commit, preserving `-p komodo` and `--env-file /volume1/docker/komodo/compose.env`
 on the NAS, and `-p komodo-periphery` on Debian. Apply only `core periphery`
-on Synology and only `periphery` on Debian with `--no-deps`. The original NAS
-manifest is pre-adoption history, not a pinned rollback manifest.
+on Synology and only `periphery` on Debian with `--no-deps`.
 Each host keeps the most recently attempted manifest at
 `/var/lib/komodo-upgrade/compose.yaml` for inspection; it may not be the last
 known-good release.

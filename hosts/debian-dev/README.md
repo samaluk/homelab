@@ -7,13 +7,11 @@ Actions runners and PicPeak. Komodo does not manage or list K3s containers.
 ## Runtime and connectivity
 
 - SSH: `ssh debian-dev`.
-- Debian 13, Core i7-8700K, 16 GB RAM.
-- Docker Engine 29.9.1 and Compose plugin 5.6.0 were installed from Docker's
-  official Debian repository during onboarding.
+- Docker Engine and the Compose plugin come from Docker's Debian repository.
 - The [shared Infisical hook](../../README.md#secrets-infisical) uses `curl`
-  and Perl's `JSON::PP` in Periphery. Executor needs no host Infisical CLI.
-- Komodo Periphery **v2.2.0**, matching Core, runs as the root systemd service
-  `periphery.service`. Root access lets the agent manage Docker and Compose.
+  and Perl's `JSON::PP` in Periphery. It needs no host Infisical CLI.
+- Komodo Periphery runs as the root systemd service `periphery.service` until
+  the [Compose cutover](../../komodo/README.md#one-time-debian-cutover).
 - Periphery connects outbound to `ws://100.121.250.33:9120` over Tailscale,
   authenticates with its own X25519 key, and pins Core's public key. Komodo's
   Noise protocol authenticates and encrypts the connection in addition to
@@ -28,10 +26,6 @@ with `ip-forward-no-drop`, so K3s and Tailscale forwarding continue to work.
 The `local` logging driver rotates new Docker container logs.
 
 ## Bootstrap files
-
-For the planned container migration and subsequent agent upgrades, follow the
-[Komodo control-plane runbook](../../komodo/README.md). Keep the native unit
-and binary available for rollback until the cutover is verified.
 
 These files describe the manually bootstrapped host; the stack redeployment
 workflow does not apply them. Review changes through a PR, then apply them
@@ -48,13 +42,10 @@ for its signed package repository and install `docker-ce`, `docker-ce-cli`,
 APT's proposed changes first; it must not remove the existing K3s runtime.
 Do not install Debian's `docker.io` alongside Docker CE.
 
-For Periphery, download the pinned
-[`periphery-x86_64` v2.2.0 release](https://github.com/moghtech/komodo/releases/tag/v2.2.0),
-verify its SHA-256, and install it as `/usr/local/bin/periphery` with mode 0755:
-
-```text
-ace9007805dbfe75ad73c75c36bb26852fa909d825577f31f5d13eecd3c52660
-```
+For a native Periphery install, download `periphery-x86_64` from the
+[Komodo release](https://github.com/moghtech/komodo/releases) that matches
+the running Core. Verify the published SHA-256 and install it as
+`/usr/local/bin/periphery` with mode 0755.
 
 Create `/etc/komodo/keys` as root with mode 0700. On a fresh host, generate
 `periphery.key` with `openssl genpkey -algorithm X25519` and restrict it to
@@ -92,9 +83,8 @@ discovery and `homelab-proxy` network are local to the NAS.
 
 Use the repository's Komodo client, with credentials injected through
 Infisical and Varlock, to confirm `debian-dev` appears under `servers` and that
-`containers debian-dev` succeeds. An empty list is expected before the first
-Docker workload. In Komodo, the server should show **OK**, version **2.2.0**,
-and live host statistics.
+`containers debian-dev` succeeds. The server should show **OK**, the same
+release as Core, and live host statistics.
 
 For host checks over SSH:
 
@@ -111,8 +101,7 @@ curl -I --max-time 10 http://192.168.1.66:3900/
 
 The forwarding policy should remain `ACCEPT`; port 8120 should have no listener.
 K3s should remain Ready with its existing pods healthy, and PicPeak should
-respond on port 3900 (a login redirect is normal). Onboarding was verified with
-unchanged pod restart counts and successful cluster-IP and LAN HTTP responses.
+respond on port 3900 (a login redirect is normal).
 
 If Debian disconnects, inspect Periphery's journal and Tailscale reachability
 first. Preserve `/etc/komodo/keys`, stack files under `/etc/komodo`, and

@@ -37,7 +37,6 @@ case "$host" in
     for file in /etc/komodo/periphery.config.toml /etc/komodo/keys/periphery.key /etc/komodo/keys/core.pub; do
       [[ -s "$file" ]] || fail "Required agent file is missing: $file"
     done
-    [[ -d /srv/executor-v2 && -d /srv/backups/executor ]] || fail 'Executor bind directories are missing'
     [[ -n "$("${compose[@]}" ps -q periphery)" ]] || fail 'Existing Debian Periphery container is not running'
     ;;
   *) exit 2 ;;
