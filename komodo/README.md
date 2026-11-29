@@ -17,11 +17,18 @@ are separate maintenance and are not part of this workflow.
 
 Once enabled, a merge that updates the pins starts **Upgrade Komodo**. The
 workflow uses tailnet SSH independently of Core, checks both hosts and pulls
-both sets of images before making changes. On Synology it takes a fresh Core
-database backup, checks that the new Stack and Server dumps are readable, and
-recreates only Core and local Periphery. It waits for Core and `Local` to
+both sets of images before making changes. When the Core image changes,
+it checks that an existing scheduled backup has readable Stack and Server
+dumps less than 36 hours old. It stops before applying if no backup passes.
+Periphery-only upgrades skip this check. The workflow only applies Core and
+local Periphery on Synology. It waits for Core and `Local` to
 report the target version before upgrading Debian. Both agents must report
 the target release and `Ok` before the workflow succeeds.
+
+Keep Komodo's [scheduled database backup](https://komo.do/docs/setup/backup#scheduled-backup)
+enabled. If the check fails, run the backup procedure before retrying. Take
+a fresh backup before merging a major Core upgrade or a release that documents
+a database migration.
 
 ## One-time Debian cutover
 

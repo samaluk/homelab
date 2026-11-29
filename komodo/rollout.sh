@@ -49,32 +49,44 @@ if [[ "$phase" == prepare ]]; then
   exit
 fi
 
+images="$("${compose[@]}" config --images)"
+desired_core=
 while IFS= read -r image; do
   if [[ "$image" == ghcr.io/moghtech/komodo-* ]]; then
     "${docker[@]}" image inspect "$image" >/dev/null || fail 'Run the prepare phase before applying'
   fi
-done < <("${compose[@]}" config --images)
+  if [[ "$image" == ghcr.io/moghtech/komodo-core:* ]]; then
+    desired_core="$image"
+  fi
+done <<< "$images"
 
-backup_core() (
-  core="$("${compose[@]}" ps -q core)"
-  backup_root="$("${docker[@]}" inspect --format '{{range .Mounts}}{{if eq .Destination "/backups"}}{{println .Source}}{{end}}{{end}}' "$core")"
-  [[ "$backup_root" == "$project/backups" && -d "$backup_root" ]] || fail 'The existing Core backup mount was not found'
-  marker="$(mktemp)"
-  trap 'rm -f -- "$marker"' EXIT
-  "${compose[@]}" exec -T -e KOMODO_CLI_MAX_BACKUPS=0 core km database backup -y >/dev/null 2>&1 ||
-    fail 'Komodo database backup failed; nothing was recreated'
-  verified=false
-  for dump in "$backup_root"/*/Stack.gz; do
-    if [[ -s "$dump" && "$dump" -nt "$marker" ]] && gzip -t "$dump" "${dump%/*}/Server.gz"; then
-      verified=true
-      break
+require_recent_backup() {
+  local now cutoff dump server_dump stack_time server_time
+  now="$(date +%s)"
+  cutoff=$((now - 36 * 60 * 60))
+  for dump in "$1"/*/Stack.gz; do
+    server_dump="${dump%/*}/Server.gz"
+    [[ -s "$dump" && -s "$server_dump" ]] || continue
+    stack_time="$(stat -c %Y "$dump")" || continue
+    server_time="$(stat -c %Y "$server_dump")" || continue
+    if (( stack_time > cutoff && stack_time <= now && server_time > cutoff && server_time <= now )) &&
+      gzip -t "$dump" "$server_dump" 2>/dev/null; then
+      echo 'Existing Core database backup passed the 36-hour freshness check'
+      return
     fi
   done
-  [[ "$verified" == true ]] || fail 'No new valid Komodo database backup was found'
-)
+  fail 'Core upgrade requires a readable database backup less than 36 hours old'
+}
 
 if [[ "$host" == synology ]]; then
-  backup_core
+  [[ -n "$desired_core" ]] || fail 'The desired Core image was not found'
+  core="$("${compose[@]}" ps -q core)"
+  running_core="$("${docker[@]}" inspect --format '{{.Config.Image}}' "$core")"
+  if [[ "$desired_core" != "$running_core" ]]; then
+    backup_root="$("${docker[@]}" inspect --format '{{range .Mounts}}{{if eq .Destination "/backups"}}{{println .Source}}{{end}}{{end}}' "$core")"
+    [[ "$backup_root" == "$project/backups" && -d "$backup_root" ]] || fail 'The existing Core backup mount was not found'
+    require_recent_backup "$backup_root"
+  fi
 fi
 
 state=/var/lib/komodo-upgrade
