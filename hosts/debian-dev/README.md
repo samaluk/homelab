@@ -29,6 +29,10 @@ The `local` logging driver rotates new Docker container logs.
 
 ## Bootstrap files
 
+For the planned container migration and subsequent agent upgrades, follow the
+[Komodo control-plane runbook](../../komodo/README.md). Keep the native unit
+and binary available for rollback until the cutover is verified.
+
 These files describe the manually bootstrapped host; the stack redeployment
 workflow does not apply them. Review changes through a PR, then apply them
 explicitly during authorized host maintenance:

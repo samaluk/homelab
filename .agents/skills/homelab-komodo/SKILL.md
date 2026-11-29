@@ -14,14 +14,17 @@ This repo manages Docker Compose stacks on Synology through [Komodo](https://kom
 
 ## Komodo version
 
-Homelab Synology runs Komodo **v2** (`ghcr.io/moghtech/komodo-core:2`). The **Komodo stack itself is not in this repo** — source of truth on the NAS:
+Homelab Synology runs Komodo **v2**. See the [control-plane upgrade runbook](../../../komodo/README.md)
+for the Git-managed pins and dedicated rollout. Until that rollout is enabled,
+the existing Synology installation is maintained on the NAS:
 
 - Path: `/volume1/docker/komodo`
 - Compose: `ferretdb.compose.yaml`, env: `compose.env`
 - Deploy: `sudo -n /usr/local/bin/docker-compose -f ferretdb.compose.yaml --env-file compose.env` from that directory (see **homelab-synology** for SSH)
 - The compose **must** end with a top-level `volumes:` block (`postgres-data`, `ferretdb-state`, `keys`) plus service mounts for `keys:/config/keys` on core/periphery — do not drop it when editing
 
-Set `COMPOSE_KOMODO_IMAGE_TAG=2` in `compose.env`. Do not use `:latest` for core/periphery images. Upgrade notes: [v2.0.0](https://komo.do/docs/releases/v2.0.0).
+The legacy NAS manifest uses `COMPOSE_KOMODO_IMAGE_TAG=2`; use the exact pins in
+the repository for Git-managed upgrades. Upgrade notes: [v2.0.0](https://komo.do/docs/releases/v2.0.0).
 
 **Always pass `--env-file compose.env`.** Without it, `COMPOSE_KOMODO_BACKUPS_PATH` is empty and core’s bind mount becomes `:/backups` → Docker uses `.` as the source → `volume name is too short`. DB vars also default to blank.
 
