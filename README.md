@@ -82,6 +82,18 @@ updates until upstream publishes versioned releases.
 
 Secrets are organized in Infisical with **one folder per stack**, matching this repo's directory names (e.g. `/jellyfin`, `/open-webui`). Set values in the `prod` environment (or whichever environment your Komodo stacks use).
 
+For new stacks, use Komodo's `env_template` and leave the stack's Environment
+field empty. The [shared pre-deploy hook](.agents/skills/homelab-komodo/scripts/komodo/infisical-env.sh)
+uses `curl` and Perl's `JSON::PP` in the Periphery runtime to call Infisical over
+HTTPS. It reads the shared `prod` root and overlays the stack's folder, then
+atomically replaces the stack's mode-0600 `.env`. It needs no Infisical CLI or
+helper container.
+
+The hook is stored inline in Komodo. To update it, copy the repository script
+into the template's Pre Deploy command, leaving the working directory at its
+default. Existing stacks keep their own copy until explicitly switched; the
+Infisical stack itself uses independent bootstrap settings.
+
 Stacks with required secrets beyond host bind-mount paths:
 
 | Folder | Variables |
