@@ -6,8 +6,13 @@ directory="$(cd -- "$(dirname -- "$0")" && pwd)"
 state="${STATE_DIRECTORY:?Missing systemd state directory}"
 credentials="${CREDENTIALS_DIRECTORY:?Missing Komodo API credentials}"
 nas="${KOMODO_SYNOLOGY_SSH:?Missing NAS SSH destination}"
+port="${KOMODO_SYNOLOGY_SSH_PORT:-22}"
 url="${KOMODO_URL:?Missing Komodo API origin}"
 [[ "$nas" =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]*@[A-Za-z0-9][A-Za-z0-9.-]*$ ]] || exit 2
+if [[ ! "$port" =~ ^[1-9][0-9]{0,4}$ ]] || (( port > 65535 )); then
+  echo 'Invalid NAS SSH port' >&2
+  exit 2
+fi
 [[ "$url" =~ ^https://[A-Za-z0-9.-]+(:[0-9]+)?$ ]] || exit 2
 
 repo=https://github.com/samaluk/homelab.git
@@ -44,7 +49,7 @@ fi
 
 nas_rollout() {
   printf '%s\n' "$1" "$core" "$agent" |
-    ssh -F /dev/null -T -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=6 \
+    ssh -F /dev/null -T -p "$port" -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=6 \
       -o StrictHostKeyChecking=yes -o GlobalKnownHostsFile=/dev/null \
       -o UserKnownHostsFile=/etc/komodo-upgrade/known_hosts \
       -i /etc/komodo-upgrade/nas_key -- "$nas" komodo-upgrade

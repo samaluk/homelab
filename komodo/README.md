@@ -66,7 +66,9 @@ On Debian, create the root-only directory `/etc/komodo-upgrade` (mode 0700).
 Generate a dedicated Ed25519 SSH key at `/etc/komodo-upgrade/nas_key`. Record
 the NAS SSH host key in `known_hosts` after verifying it over a trusted
 connection. Configure `controller.conf` with `KOMODO_SYNOLOGY_SSH=user@host`
-(use the NAS LAN address) and `KOMODO_URL=https://…`. Put a read-only Komodo
+(use the NAS LAN address) and `KOMODO_URL=https://…`. If SSH uses a non-default
+port, set `KOMODO_SYNOLOGY_SSH_PORT` and record the NAS host key with the
+`[host]:port` form in `known_hosts`. Put a read-only Komodo
 API key and secret in mode-0600 `api.headers` as `X-API-Key: …` and
 `X-API-Secret: …`. The key needs read access to `Local` and `debian-dev`.
 

@@ -7,6 +7,7 @@ trap 'rm -rf -- "$scratch"' EXIT
 export INSTALLED="$scratch/installed" DOWNLOADS="$scratch/downloads" TRACE="$scratch/trace"
 export STATE_DIRECTORY="$scratch/state" CREDENTIALS_DIRECTORY="$scratch/credentials"
 export KOMODO_SYNOLOGY_SSH=deploy@nas.test KOMODO_URL=https://komodo.test
+export KOMODO_SYNOLOGY_SSH_PORT=33
 mkdir -p "$INSTALLED" "$DOWNLOADS" "$STATE_DIRECTORY" "$CREDENTIALS_DIRECTORY" "$scratch/bin"
 cp "$root"/komodo/{check-pins.sh,apply-pins.sh,nas-entrypoint.sh,compose.*.yaml} "$INSTALLED/"
 cp "$root/hosts/debian-dev/komodo-upgrade/upgrade.sh" "$INSTALLED/"
@@ -41,6 +42,7 @@ printf '%040d\trefs/heads/main\n' 1
 MOCK
 cat > "$scratch/bin/ssh" <<'MOCK'
 #!/usr/bin/env bash
+[[ " $* " == *' -p 33 '* ]] || exit 1
 exec bash "$INSTALLED/nas-entrypoint.sh"
 MOCK
 cat > "$scratch/bin/curl" <<'MOCK'
@@ -79,6 +81,10 @@ cmp "$TRACE" "$scratch/expected"
 test -s "$STATE_DIRECTORY/applied-pins"
 run_upgrade
 cmp "$TRACE" "$scratch/expected"
+if KOMODO_SYNOLOGY_SSH_PORT=65536 run_upgrade >/dev/null 2>&1; then
+  echo 'Invalid SSH port was accepted' >&2
+  exit 1
+fi
 
 cp "$INSTALLED/compose.debian.yaml" "$DOWNLOADS/"
 if run_upgrade >/dev/null 2>&1; then
