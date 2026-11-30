@@ -10,8 +10,8 @@ Actions runners and PicPeak. Komodo does not manage or list K3s containers.
 - Docker Engine and the Compose plugin come from Docker's Debian repository.
 - The [shared Infisical hook](../../README.md#secrets-infisical) uses `curl`
   and Perl's `JSON::PP` in Periphery. It needs no host Infisical CLI.
-- Komodo Periphery runs as the root systemd service `periphery.service` until
-  the [Compose cutover](../../komodo/README.md#one-time-debian-cutover).
+- Komodo Periphery runs in Compose project `komodo-periphery`. The local
+  [upgrade timer](../../komodo/README.md#install-the-local-timer) manages its pins.
 - Periphery connects outbound to `ws://100.121.250.33:9120` over Tailscale,
   authenticates with its own X25519 key, and pins Core's public key. Komodo's
   Noise protocol authenticates and encrypts the connection in addition to
@@ -33,7 +33,6 @@ explicitly during authorized host maintenance:
 
 - `docker-daemon.json` → `/etc/docker/daemon.json`.
 - `periphery.config.toml` → `/etc/komodo/periphery.config.toml`.
-- `periphery.service` → `/etc/systemd/system/periphery.service`.
 
 Install the Docker configuration **before first starting Docker**. Follow
 [Docker's Debian installation instructions](https://docs.docker.com/engine/install/debian/)
@@ -41,11 +40,6 @@ for its signed package repository and install `docker-ce`, `docker-ce-cli`,
 `containerd.io`, `docker-buildx-plugin`, and `docker-compose-plugin`. Review
 APT's proposed changes first; it must not remove the existing K3s runtime.
 Do not install Debian's `docker.io` alongside Docker CE.
-
-For a native Periphery install, download `periphery-x86_64` from the
-[Komodo release](https://github.com/moghtech/komodo/releases) that matches
-the running Core. Verify the published SHA-256 and install it as
-`/usr/local/bin/periphery` with mode 0755.
 
 Create `/etc/komodo/keys` as root with mode 0700. On a fresh host, generate
 `periphery.key` with `openssl genpkey -algorithm X25519` and restrict it to
@@ -62,9 +56,11 @@ above. Copy Core's verified public key from Komodo into
 trailing newline**. Keep private keys, API credentials, and onboarding keys
 off Git and out of logs. No shared passkey or onboarding key is needed.
 
-Install the agent configuration as root with mode 0600 and the systemd unit
-with mode 0644. Run `systemd-analyze verify` on the unit, then
-`systemctl daemon-reload` and `systemctl enable --now periphery`.
+Install the agent configuration as root with mode 0600. Start
+`komodo/compose.debian.yaml` as project `komodo-periphery` at the release
+running on Core. If the Git pin differs, use a trusted copy of the manifest
+with only its image reference set to the matching tag and digest. Preserve
+`/etc/komodo` and leave the native `periphery.service` disabled.
 
 ## Adding a Compose stack
 
@@ -89,8 +85,8 @@ release as Core, and live host statistics.
 For host checks over SSH:
 
 ```bash
-sudo systemctl status periphery docker
-sudo journalctl -u periphery --since '10 minutes ago'
+sudo docker ps --filter label=com.docker.compose.project=komodo-periphery
+sudo docker logs --since 10m komodo-periphery-periphery-1
 sudo dockerd --validate --config-file=/etc/docker/daemon.json
 sudo iptables -S FORWARD
 sudo ss -lnt 'sport = :8120'
@@ -103,12 +99,11 @@ The forwarding policy should remain `ACCEPT`; port 8120 should have no listener.
 K3s should remain Ready with its existing pods healthy, and PicPeak should
 respond on port 3900 (a login redirect is normal).
 
-If Debian disconnects, inspect Periphery's journal and Tailscale reachability
+If Debian disconnects, inspect Periphery's container logs and Tailscale reachability
 first. Preserve `/etc/komodo/keys`, stack files under `/etc/komodo`, and
 application data under `/srv`. A Periphery restart does not restart application
 containers. Coordinate Docker restarts separately because they may interrupt
-Compose workloads. Review agent upgrades alongside the installed Core version
-and verify the new release checksum before replacing the binary.
+Compose workloads.
 
 ## Synology memory capture
 

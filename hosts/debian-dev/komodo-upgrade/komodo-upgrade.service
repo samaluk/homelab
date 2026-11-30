@@ -1,0 +1,19 @@
+[Unit]
+Description=Apply the Komodo image pins from main
+Wants=network-online.target
+Requisite=docker.service
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+TimeoutStartSec=25min
+StateDirectory=komodo-upgrade
+StateDirectoryMode=0700
+EnvironmentFile=/etc/komodo-upgrade/controller.conf
+LoadCredential=api.headers:/etc/komodo-upgrade/api.headers
+ExecStart=/bin/bash /usr/local/lib/komodo-upgrade/upgrade.sh
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=full
+ProtectHome=yes
+PrivateTmp=yes
