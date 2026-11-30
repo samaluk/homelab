@@ -1,0 +1,10 @@
+[Unit]
+Description=Check for merged Komodo image pins
+
+[Timer]
+OnCalendar=*:0/15
+RandomizedDelaySec=1min
+Persistent=yes
+
+[Install]
+WantedBy=timers.target

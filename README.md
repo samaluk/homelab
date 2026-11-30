@@ -9,8 +9,8 @@ Docker Compose stacks for a personal homelab, deployed with [Komodo](https://kom
   stacks. Docker runs alongside the existing K3s workloads. Komodo manages its
   Docker workloads; K3s retains its own workloads.
 
-Komodo itself uses [a separate Compose and upgrade workflow](komodo/README.md)
-so its own restart does not depend on the stack redeploy API.
+Komodo itself uses [separate Compose manifests and a local upgrade timer](komodo/README.md).
+Its rollout does not depend on the stack redeploy API.
 
 ## Stacks
 
