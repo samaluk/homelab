@@ -1,6 +1,6 @@
 services:
   personal:
-    image: eceasy/cli-proxy-api:v8.1.8@sha256:29717a242f16aa12256b36a2d86f5ac7bbfe2dd002f23ce66eeb27fddbc096c0
+    image: eceasy/cli-proxy-api:v8.1.9@sha256:bc5d5d5657b3d431df9cbc59f42897c443df87a05ea25e290f79a383f2eefd36
     volumes:
       - ${CPA_SCOPED_DATA_DIR:-/volume1/docker/cli-proxy-scoped}/personal:/data
     environment:
@@ -25,7 +25,7 @@ services:
     mem_limit: 256m
     stop_grace_period: 60s
   work:
-    image: eceasy/cli-proxy-api:v8.1.8@sha256:29717a242f16aa12256b36a2d86f5ac7bbfe2dd002f23ce66eeb27fddbc096c0
+    image: eceasy/cli-proxy-api:v8.1.9@sha256:bc5d5d5657b3d431df9cbc59f42897c443df87a05ea25e290f79a383f2eefd36
     volumes:
       - ${CPA_SCOPED_DATA_DIR:-/volume1/docker/cli-proxy-scoped}/work:/data
     environment:
