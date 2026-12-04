@@ -1,0 +1,28 @@
+services:
+  rewindarr:
+    image: ghcr.io/raunot/rewindarr:5.18.0@sha256:960d412df8700f2c6435b34f70c60ad782c58511dc96a929f7891a02befdfa92
+    container_name: rewindarr
+    volumes:
+      - type: bind
+        source: /volume1/docker/rewindarr
+        target: /app/config
+        bind:
+          create_host_path: false
+    environment:
+      - PUID=1026
+      - PGID=100
+      - TZ=America/Santiago
+      - NEXT_PUBLIC_SITE_URL=https://rewindarr.${TRAEFIK_DOMAIN:-malukzedan.synology.me}
+    networks:
+      - proxy
+    restart: always
+    labels:
+      traefik.enable: 'true'
+      homelab.hostname: 'rewindarr'
+      traefik.http.routers.rewindarr.middlewares: 'hsts@file'
+      traefik.http.services.rewindarr.loadbalancer.server.port: '8383'
+
+networks:
+  proxy:
+    external: true
+    name: homelab-proxy
