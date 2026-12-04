@@ -9,9 +9,12 @@ The dashboard, live activity, and detailed history are available to admins.
 ## Deployment and recovery
 
 The Komodo stack `rewindarr` runs on `Local` from `rewindarr/compose.yaml`.
-Use the `env_template` pre-deploy hook with an empty `prod /rewindarr` folder
-in Infisical. Traefik serves HTTPS over `homelab-proxy`. The app does not
-publish a NAS port.
+Its Pre Deploy command runs the `env_template` hook through a single Bash
+invocation because Komodo on the NAS joins the lines of a multiline command.
+Preserve the saved command when editing the stack. Set `TRAEFIK_DOMAIN` to
+`malukzedan.synology.me` in Infisical `prod /rewindarr` for the Plex sign-in
+return URL. Traefik serves HTTPS over `homelab-proxy`. The app does not publish
+a NAS port.
 
 The app stores its settings, generated login secret, and history cache in
 `/volume1/docker/rewindarr`, owned by `1026:100`. Back up this directory
