@@ -38,6 +38,7 @@ Its rollout does not depend on the stack redeploy API.
 | `qbittorrent` | qBittorrent |
 | `radarr` | Radarr movies |
 | `reactive-resume` | Reactive Resume builder |
+| `rewindarr` | Personal Plex viewing recaps from Tautulli |
 | `seerr` | Seerr requests |
 | `sitebin` | HTML reports with per-report passwords and expiry |
 | `slashdocs` | HTML documents with comments, versions, and agent publishing |
