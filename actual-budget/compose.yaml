@@ -50,7 +50,7 @@ services:
       traefik.http.services.budget.loadbalancer.server.port: '5007'
 
   actualtap:
-    image: mattyfaz/actualtap:v1.0.40@sha256:06d77b924cf4b45e1136e1038c67fd0d1bc288e9e2427b6b4b42befd22f40a7c
+    image: mattyfaz/actualtap:v1.0.41@sha256:e849c5d70017f36f106d74fe33e14137e6d4193913964a89cb58e642fa439f89
     container_name: actualtap
     volumes:
       - /volume1/docker/actual-tap:/app/data
