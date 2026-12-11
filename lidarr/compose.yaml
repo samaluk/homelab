@@ -19,7 +19,7 @@ services:
       timeout: 5s
       retries: 5
   lidarr:
-    image: linuxserver/lidarr:3.1.6@sha256:d5d36bde027db0f0a220998405133b91f2e0bb72126a581677457c05a251d6e4
+    image: linuxserver/lidarr:8.1.2135@sha256:8455e2c2f3a7e0fb56ab4de6be924d81aa441bfe9a740cf110d46b25a39b42ba
     container_name: lidarr
     depends_on:
       db:
