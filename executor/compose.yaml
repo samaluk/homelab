@@ -1,6 +1,6 @@
 services:
   executor:
-    image: ghcr.io/usefulsoftwareco/executor-selfhost:2.0.0-beta.83@sha256:cc23d9ead751c53ae75a9d42122f7139fd130c4d6b2ac66506cdad07e61a786c
+    image: ghcr.io/usefulsoftwareco/executor-selfhost:2.0.0-beta.88@sha256:76d91c23d913dadf35283fc0db1d0dbf23c911c36eb33be83a920dcc369d1c8f
     container_name: executor
     volumes:
       - /srv/executor-v2:/app/data
