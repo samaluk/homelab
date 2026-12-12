@@ -151,6 +151,16 @@
       "enabled": false
     },
     {
+      "description": "Exclude the legacy LinuxServer tag for Lidarr 0.8.1.2135, which sorts above current Lidarr releases.",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "linuxserver/lidarr"
+      ],
+      "allowedVersions": "!/^8\\.1\\.2135(?:$|[-.])/"
+    },
+    {
       "matchDatasources": [
         "docker"
       ],
