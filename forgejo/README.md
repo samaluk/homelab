@@ -6,6 +6,26 @@ serves Git over HTTPS through Tailscale Serve. SQLite and repositories live in
 registration and SSH are disabled, and new repositories default to private.
 Owners can explicitly choose public visibility within the instance.
 
+Keep the Docker binding and Serve target on `127.0.0.2`. In userspace mode,
+Tailscale can forward direct tailnet connections to listeners on `127.0.0.1`,
+bypassing Serve HTTPS. Verify the backend port refuses direct connections
+from both LAN and tailnet clients after network changes.
+
+## Existing deployments
+
+Komodo applies the Docker bind change after merge. Tailscale Serve keeps its
+previous target on the NAS. As soon as the new listener responds, rerun the
+Serve command on the NAS to restore HTTPS access.
+
+```sh
+curl -fsS http://127.0.0.2:8092/api/healthz && \
+  tailscale serve --bg --https=8447 http://127.0.0.2:8092
+tailscale serve status
+```
+
+Confirm the target is `127.0.0.2:8092` and verify sign-in over HTTPS from
+a tailnet client.
+
 ## First start
 
 1. On the NAS, create `/volume1/docker/forgejo/data` and
@@ -32,7 +52,7 @@ Owners can explicitly choose public visibility within the instance.
    ```
 
 4. Restrict TCP 8447 to intended clients in tailnet policy. On the NAS run
-   `tailscale serve --bg --https=8447 http://127.0.0.1:8092`.
+   `tailscale serve --bg --https=8447 http://127.0.0.2:8092`.
    Check `tailscale serve status`, sign in and change the temporary password.
    Verify anonymous access to `/explore/repos` redirects to login and
    `/user/sign_up` reports registration disabled. Keep port 8092 unreachable
