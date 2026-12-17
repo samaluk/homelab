@@ -1,0 +1,17 @@
+destroy table inet immich_ml
+table inet immich_ml {
+    chain nas_only {
+        iifname $lan ip saddr $nas counter accept
+        counter drop
+    }
+
+    chain published {
+        type filter hook prerouting priority -110; policy accept;
+        fib daddr type local tcp dport 3003 jump nas_only
+    }
+
+    chain routed {
+        type filter hook forward priority -10; policy accept;
+        oifname "immich-ml0" tcp dport 3003 jump nas_only
+    }
+}

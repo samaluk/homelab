@@ -1,0 +1,15 @@
+[Unit]
+Description=Restrict Immich machine learning to the NAS
+After=nftables.service
+Before=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+EnvironmentFile=/etc/immich-ml/network.env
+RuntimeDirectory=immich-ml
+ExecStart=/usr/sbin/nft -D nas=${NAS_IP} -D lan=${LAN_INTERFACE} -f /etc/immich-ml/immich-ml.nft
+ExecStartPost=/usr/bin/touch /run/immich-ml/ready
+
+[Install]
+WantedBy=multi-user.target

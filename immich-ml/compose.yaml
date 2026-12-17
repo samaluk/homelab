@@ -1,0 +1,26 @@
+services:
+  immich-machine-learning:
+    image: ghcr.io/immich-app/immich-machine-learning:v3.4.3@sha256:a8a8c972335745250e80b45d4bbaa5f011c3d66f17729f4ecb0ce9147d07525d
+    container_name: immich_machine_learning
+    volumes:
+      - /srv/immich-ml/cache:/cache
+      - /srv/immich-ml/matplotlib:/usr/src/app/matplotlib
+      - type: bind
+        source: /run/immich-ml/ready
+        target: /run/immich-ml-firewall-ready
+        read_only: true
+        bind:
+          create_host_path: false
+    environment:
+      MPLCONFIGDIR: /usr/src/app/matplotlib
+    ports:
+      - '${IMMICH_ML_BIND_IP:?Missing IMMICH_ML_BIND_IP}:3003:3003'
+    restart: always
+    user: '1026:100'
+    cpus: 3.0
+    mem_limit: 4g
+
+networks:
+  default:
+    driver_opts:
+      com.docker.network.bridge.name: immich-ml0
