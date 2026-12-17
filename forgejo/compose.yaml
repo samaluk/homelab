@@ -1,0 +1,26 @@
+services:
+  forgejo:
+    image: codeberg.org/forgejo/forgejo:17.0.3-rootless@sha256:e35dcbe7539384afe5e90c42bb2a59c03763cfd971c0e4c46691638fc9415bcd
+    container_name: forgejo
+    volumes:
+      - /volume1/docker/forgejo/data:/var/lib/gitea
+      - /volume1/docker/forgejo/config:/var/lib/gitea/custom/conf
+    environment:
+      FORGEJO__database__DB_TYPE: sqlite3
+      FORGEJO__repository__DEFAULT_PRIVATE: private
+      FORGEJO__security__INSTALL_LOCK: 'true'
+      FORGEJO__security__SECRET_KEY: ${FORGEJO_SECRET_KEY:?Missing FORGEJO_SECRET_KEY}
+      FORGEJO__server__ROOT_URL: ${FORGEJO_ROOT_URL:?Missing FORGEJO_ROOT_URL}
+      FORGEJO__server__DISABLE_SSH: 'true'
+      FORGEJO__server__START_SSH_SERVER: 'false'
+      FORGEJO__service__DISABLE_REGISTRATION: 'true'
+      FORGEJO__service__REQUIRE_SIGNIN_VIEW: 'true'
+    ports:
+      - '127.0.0.1:8092:3000'
+    restart: unless-stopped
+    healthcheck:
+      test: [ CMD, wget, -q, -O, /dev/null, http://127.0.0.1:3000/api/healthz ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s

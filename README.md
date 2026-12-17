@@ -20,6 +20,7 @@ Its rollout does not depend on the stack redeploy API.
 | `bazarr` | Bazarr subtitles |
 | `cli-proxy-scoped` | Personal and Work CLIProxyAPI instances with separate credential stores |
 | `executor` | Executor v2 apps and MCP server on Debian, accessed over Tailscale |
+| `forgejo` | [Forgejo](forgejo/README.md) Git hosting |
 | `home-assistant` | Home Assistant |
 | `icloudpd` | iCloud Photos sync |
 | `immich` | Immich photo library |
@@ -104,6 +105,7 @@ Stacks with required secrets beyond host bind-mount paths:
 |--------|-----------|
 | `actual-budget` | `ACTUAL_*`, `FINTUAL_*`, `GMAIL_*` |
 | `executor` | `EXECUTOR_WEB_BASE_URL`, `BETTER_AUTH_SECRET` |
+| `forgejo` | `FORGEJO_ROOT_URL`, `FORGEJO_SECRET_KEY` |
 | `icloudpd` | `APPLE_USERNAME`, `ICLOUD_DATA_PATH`, `ICLOUD_SHARED_LIBRARY_ID` |
 | `immich` | `DB_*`, `UPLOAD_LOCATION`, `ICLOUD_EXTERNAL_LIBRARY_PATH` |
 | `jellyfin` | `JELLYFIN_PUBLISHED_SERVER_URL` |
