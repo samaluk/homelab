@@ -1,0 +1,33 @@
+services:
+  silverbullet:
+    image: zefhemel/silverbullet:3.0.1-slim@sha256:111e1501cbe7b9c362b14c9ffb3ea1e8d5c32924dc9d46a127b4d790336c3ad0
+    container_name: silverbullet
+    volumes:
+      - /volume1/docker/silverbullet/data:/data
+      - /volume1/docker/silverbullet/space:/space
+    environment:
+      SB_HOSTNAME: 0.0.0.0
+      SB_SHELL_BACKEND: 'off'
+      SB_DISABLE_SERVICE_WORKER: '1'
+      SB_UPDATE_CHECK: '0'
+      HTTP_PROXY: http://127.0.0.1:1
+      HTTPS_PROXY: http://127.0.0.1:1
+    ports:
+      - '127.0.0.1:8093:3000'
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        test -s /data/users.json && test -s /data/spaces.json || {
+          echo 'Provision or restore SilverBullet before starting' >&2
+          exit 1
+        }
+        exec /silverbullet /data
+    restart: always
+    healthcheck:
+      test: [ CMD, curl, -fsS, --noproxy, 127.0.0.1, http://127.0.0.1:3000/.instance ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    user: '1000:1000'

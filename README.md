@@ -41,6 +41,7 @@ Its rollout does not depend on the stack redeploy API.
 | `reactive-resume` | Reactive Resume builder |
 | `rewindarr` | Personal Plex viewing recaps from Tautulli |
 | `seerr` | Seerr requests |
+| `silverbullet` | [SilverBullet](silverbullet/README.md) Markdown workspace |
 | `sitebin` | HTML reports with per-report passwords and expiry |
 | `slashdocs` | HTML documents with comments, versions, and agent publishing |
 | `sonarr` | Sonarr TV |
