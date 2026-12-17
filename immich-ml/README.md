@@ -34,7 +34,8 @@ the table while the worker runs removes access control.
 
 Set `IMMICH_ML_BIND_IP` in Infisical `prod/immich-ml` to Debian's LAN IPv4
 address. Create stack `immich-ml` from `env_template` on `debian-dev` with
-the `immich-ml` run directory, `compose.yaml` and empty Environment. Keep it
+the `immich-ml` run directory, `compose.yaml` and empty Environment. Enable
+shell mode for the multiline Infisical pre-deploy command. Keep it
 off Traefik and Tailscale Serve. Do not forward the port on the router.
 
 ## Verification and recovery
