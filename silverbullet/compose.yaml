@@ -13,7 +13,7 @@ services:
       HTTP_PROXY: http://127.0.0.1:1
       HTTPS_PROXY: http://127.0.0.1:1
     ports:
-      - '127.0.0.1:8093:3000'
+      - '127.0.0.2:8093:3000'
     entrypoint:
       - /bin/sh
       - -ec

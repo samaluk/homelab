@@ -16,7 +16,7 @@ services:
       FORGEJO__service__DISABLE_REGISTRATION: 'true'
       FORGEJO__service__REQUIRE_SIGNIN_VIEW: 'true'
     ports:
-      - '127.0.0.1:8092:3000'
+      - '127.0.0.2:8092:3000'
     restart: unless-stopped
     healthcheck:
       test: [ CMD, wget, -q, -O, /dev/null, http://127.0.0.1:3000/api/healthz ]

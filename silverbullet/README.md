@@ -12,6 +12,26 @@ the route present and does not enforce a network firewall. After upgrades,
 verify that an authenticated GET to `/.proxy/127.0.0.1:3000/.instance` fails
 instead of returning the instance details.
 
+Keep the Docker binding and Serve target on `127.0.0.2`. In userspace mode,
+Tailscale can forward direct tailnet connections to listeners on `127.0.0.1`,
+bypassing Serve HTTPS. Verify the backend port refuses direct connections
+from both LAN and tailnet clients after network changes.
+
+## Existing deployments
+
+Komodo applies the Docker bind change after merge. Tailscale Serve keeps its
+previous target on the NAS. As soon as the new listener responds, rerun the
+Serve command on the NAS to restore HTTPS access.
+
+```sh
+curl -fsS http://127.0.0.2:8093/.instance && \
+  tailscale serve --bg --https=8448 http://127.0.0.2:8093
+tailscale serve status
+```
+
+Confirm the target is `127.0.0.2:8093` and verify sign-in over HTTPS from
+a tailnet client.
+
 ## First start
 
 1. On the NAS create `data` and `space` under
@@ -38,7 +58,7 @@ instead of returning the instance details.
    Environment empty. Deploy `silverbullet/compose.yaml`. Startup refuses
    missing account or space files. Restore them if lost.
 4. Restrict TCP 8448 to intended clients in tailnet policy, then run
-   `tailscale serve --bg --https=8448 http://127.0.0.1:8093` on the NAS.
+   `tailscale serve --bg --https=8448 http://127.0.0.2:8093` on the NAS.
    Check `tailscale serve status`. Keep port 8093 inaccessible from the LAN
    and WAN. Do not enable Funnel or add public ingress.
 5. Check that anonymous requests to `/index.md` return 401 and `/.setup`
