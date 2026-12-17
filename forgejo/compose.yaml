@@ -5,6 +5,30 @@ services:
     volumes:
       - /volume1/docker/forgejo/data:/var/lib/gitea
       - /volume1/docker/forgejo/config:/var/lib/gitea/custom/conf
+      - type: bind
+        source: /volume1/docker/forgejo/git-compat/2.54.1/git
+        target: /usr/bin/git
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /volume1/docker/forgejo/git-compat/2.54.1/git-remote-http
+        target: /usr/libexec/git-core/git-remote-http
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /volume1/docker/forgejo/git-compat/2.54.1/git-http-fetch
+        target: /usr/libexec/git-core/git-http-fetch
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /volume1/docker/forgejo/git-compat/2.54.1/git-http-push
+        target: /usr/libexec/git-core/git-http-push
+        read_only: true
+        bind:
+          create_host_path: false
     environment:
       FORGEJO__database__DB_TYPE: sqlite3
       FORGEJO__repository__DEFAULT_PRIVATE: private

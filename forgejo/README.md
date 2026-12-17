@@ -26,6 +26,45 @@ tailscale serve status
 Confirm the target is `127.0.0.2:8092` and verify sign-in over HTTPS from
 a tailnet client.
 
+## Git on older Synology kernels
+
+The bundled Git uses `getrandom(2)`, which is unavailable on Linux 3.10.
+This stack mounts four matching Git executables read-only. They use Git's
+supported `CSPRNG_METHOD=urandom` to read the kernel's `/dev/urandom`.
+The image's Git subcommands and HTTPS helper follow symlinks to these files.
+
+Before deploying or restoring, build on an amd64 Docker host from this
+directory. The script checks the kernel.org source digest and the Git
+version in the pinned image. Use a fresh output directory.
+
+```sh
+./build-git.sh /tmp/forgejo-git
+```
+
+Copy `bin/` and `SHA256SUMS` to a trusted staging directory on the NAS.
+From there, as root, install the files outside the application data mounts.
+
+```sh
+set -e
+(cd bin && sha256sum -c ../SHA256SUMS)
+dest=/volume1/docker/forgejo/git-compat/2.54.1
+mkdir -p "$(dirname "$dest")"
+mkdir "$dest"
+cp bin/git* "$dest/"
+chown root:root "$dest" "$dest"/git*
+chmod 755 "$dest" "$dest"/git*
+(cd "$dest" && sha256sum -c -) < SHA256SUMS
+```
+
+Keep the parent directories root-owned and non-writable by the application.
+Never overwrite a mounted executable. For upgrades, check the new image's
+Git package revision, library dependencies and helper symlinks. Review
+security patches, update the source version and checksum as needed, and
+stage a fresh versioned directory before merging the new mount paths.
+Test init, commit, push and HTTPS clone in a disposable container first.
+Keep the previous directory for rollback. If the stock image passes these
+checks on the target kernel, remove the overrides and Renovate exception.
+
 ## First start
 
 1. On the NAS, create `/volume1/docker/forgejo/data` and
