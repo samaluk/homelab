@@ -31,9 +31,10 @@ Web UI. Invite additional users there. Use the UI's Connect instructions to
 authorize MCP clients through browser sign-in. Do not put an administrator
 password in agent configuration.
 
-Private-network access from app code is disabled through
-`EXECUTOR_APPS_ALLOW_PRIVATE_FETCH=false`. Host-side MCP import and OAuth requests
-use upstream's default public-network restrictions; no private-origin allowlist
+`EXECUTOR_APPS_ALLOW_PRIVATE_FETCH=true` allows all apps on this instance to
+fetch from private addresses reachable by the container. Review app code and
+restrict who can deploy apps. Host-side MCP import and OAuth requests retain
+upstream's default public-network restrictions. No private-origin allowlist
 is configured. Review any network capability change through a PR.
 
 Compose disables outbound usage analytics with `EXECUTOR_DISABLE_ANALYTICS=1`.
@@ -67,7 +68,8 @@ timestamp for this registry, so the one-day release-age delay does not apply.
 Keep both the release tag and digest pinned.
 
 Use the shared [`env_template` pre-deploy hook](../README.md#secrets-infisical).
-Leave Komodo's stack Environment field empty. The hook reads the shared
+Enable shell mode for the multiline Bash hook and leave Komodo's stack
+Environment field empty. The hook reads the shared
 Infisical root and `/executor`; the two required values above are checked by
 Compose. A failed fetch leaves the previous `.env` intact.
 
