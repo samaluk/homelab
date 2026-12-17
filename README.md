@@ -24,6 +24,7 @@ Its rollout does not depend on the stack redeploy API.
 | `home-assistant` | Home Assistant |
 | `icloudpd` | iCloud Photos sync |
 | `immich` | Immich photo library |
+| `immich-ml` | [Immich machine learning](immich-ml/README.md) on Debian |
 | `infisical` | Infisical secrets manager |
 | `jellyfin` | Jellyfin media server |
 | `jellyplex-watched` | Jellyfin/Plex watch-state sync |

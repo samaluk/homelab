@@ -172,12 +172,14 @@
     },
     {
       "matchFileNames": [
-        "immich/compose.yaml"
+        "immich/compose.yaml",
+        "immich-ml/compose.yaml"
       ],
       "matchPackageNames": [
         "ghcr.io/immich-app/immich-server",
         "ghcr.io/immich-app/immich-machine-learning"
       ],
+      "additionalBranchPrefix": "immich-",
       "groupName": "immich app images"
     }
   ]
