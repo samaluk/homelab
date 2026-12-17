@@ -109,7 +109,8 @@ Stacks with required secrets beyond host bind-mount paths:
 | `executor` | `EXECUTOR_WEB_BASE_URL`, `BETTER_AUTH_SECRET` |
 | `forgejo` | `FORGEJO_ROOT_URL`, `FORGEJO_SECRET_KEY` |
 | `icloudpd` | `APPLE_USERNAME`, `ICLOUD_DATA_PATH`, `ICLOUD_SHARED_LIBRARY_ID` |
-| `immich` | `DB_*`, `UPLOAD_LOCATION`, `ICLOUD_EXTERNAL_LIBRARY_PATH` |
+| `immich` | `DB_*`, `UPLOAD_LOCATION`, `ICLOUD_EXTERNAL_LIBRARY_PATH`, `IMMICH_ML_HOST` |
+| `immich-ml` | `IMMICH_ML_BIND_IP` |
 | `jellyfin` | `JELLYFIN_PUBLISHED_SERVER_URL` |
 | `jellyplex-watched` | `JELLYFIN_*`, `PLEX_*`, sync tuning vars |
 | `lidarr` | `POSTGRES_PASSWORD` |
