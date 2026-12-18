@@ -3,7 +3,7 @@
 Executor v2 provides shared apps, service accounts, and an MCP endpoint. This
 stack runs on Komodo server **`debian-dev`**, with the published self-host image
 pinned by version and multi-architecture digest in [Compose](compose.yaml).
-It uses one CPU and at most 1 GiB RAM, with PGlite and persistent state on
+It uses one CPU and at most 3 GiB RAM, with PGlite and persistent state on
 Debian's local disk.
 
 ## Access and sign-in
