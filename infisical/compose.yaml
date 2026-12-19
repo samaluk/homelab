@@ -1,6 +1,6 @@
 services:
   backend:
-    image: infisical/infisical:v0.167.28@sha256:05737a6b2b5893f153bd7c627abf9c3b318da0ab9dbad7352572fa3b838edf7a
+    image: infisical/infisical:v0.167.29@sha256:f734ecff139662a9fe37af530706fda2cbef8510ddd35a360ef427a71385542a
     container_name: infisical-backend
     depends_on:
       db:
