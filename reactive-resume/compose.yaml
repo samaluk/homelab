@@ -40,7 +40,7 @@ services:
       SMTP_FROM: ${SMTP_FROM:-Reactive Resume <noreply@malukzedan.synology.me>}
       SMTP_SECURE: ${SMTP_SECURE:-false}
     ports:
-      - '127.0.0.1:8091:3000'
+      - '8091:3000'
     networks:
       - default
       - proxy

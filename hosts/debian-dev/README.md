@@ -1,8 +1,8 @@
 # Debian Komodo server
 
-`debian-dev` is a second server in the existing Synology-hosted Komodo instance.
-It runs Docker Compose workloads through Komodo, alongside K3s for GitHub
-Actions runners and PicPeak. Komodo does not manage or list K3s containers.
+`debian-dev` is the primary host for Komodo Core, Traefik ingress, Infisical,
+and daily-driver Compose stacks, alongside K3s for GitHub Actions runners and
+PicPeak. Komodo does not manage or list K3s containers.
 
 ## Runtime and connectivity
 
@@ -10,12 +10,12 @@ Actions runners and PicPeak. Komodo does not manage or list K3s containers.
 - Docker Engine and the Compose plugin come from Docker's Debian repository.
 - The [shared Infisical hook](../../README.md#secrets-infisical) uses `curl`
   and Perl's `JSON::PP` in Periphery. It needs no host Infisical CLI.
-- Komodo Periphery runs in Compose project `komodo-periphery`. The local
+- Komodo Core and Periphery run in Compose project `komodo` (`/srv/komodo`,
+  `komodo/compose.debian.yaml`). The local
   [upgrade timer](../../komodo/README.md#install-the-local-timer) manages its pins.
-- Periphery connects outbound to `ws://100.121.250.33:9120` over Tailscale,
-  authenticates with its own X25519 key, and pins Core's public key. Komodo's
-  Noise protocol authenticates and encrypts the connection in addition to
-  Tailscale. There is no inbound Periphery listener or new published port.
+- Periphery connects locally to `ws://127.0.0.1:9120`, authenticates with its
+  own X25519 key in `/etc/komodo/keys`, and pins Core's public key. There is no
+  inbound Periphery listener or new published port.
 - Komodo's `debian-dev` server is enabled with its address unset (outbound
   mode), system monitoring enabled, and automatic image pruning disabled.
 
