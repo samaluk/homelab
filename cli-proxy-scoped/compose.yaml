@@ -2,7 +2,7 @@ services:
   personal:
     image: eceasy/cli-proxy-api:v8.1.36@sha256:cc04dd9b0833ab67d6648d460adf6d8d8258aba7f13f86bf28df6e20bfa81417
     volumes:
-      - ${CPA_SCOPED_DATA_DIR:-/volume1/docker/cli-proxy-scoped}/personal:/data
+      - ${CPA_SCOPED_DATA_DIR:-/srv/cli-proxy-scoped}/personal:/data
     environment:
       GOMEMLIMIT: 192MiB
     ports:
@@ -27,7 +27,7 @@ services:
   work:
     image: eceasy/cli-proxy-api:v8.1.36@sha256:cc04dd9b0833ab67d6648d460adf6d8d8258aba7f13f86bf28df6e20bfa81417
     volumes:
-      - ${CPA_SCOPED_DATA_DIR:-/volume1/docker/cli-proxy-scoped}/work:/data
+      - ${CPA_SCOPED_DATA_DIR:-/srv/cli-proxy-scoped}/work:/data
     environment:
       GOMEMLIMIT: 192MiB
     ports:

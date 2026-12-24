@@ -27,7 +27,7 @@ services:
     image: postgres:14-alpine@sha256:64ce25a0bb68e598edc3944f2f58f39d1e8641755baa4ba5f7ddfa142ed85c63
     container_name: infisical-db
     volumes:
-      - /volume1/docker/infisical/pg_data:/var/lib/postgresql/data
+      - /srv/infisical/pg_data:/var/lib/postgresql/data
     env_file: .env
     networks:
       - infisical
@@ -42,7 +42,7 @@ services:
     image: redis@sha256:1a83f8503a70bf0197c8a1dbf96a12ade5954714e9170955cc6e9159431b7a71
     container_name: infisical-dev-redis
     volumes:
-      - /volume1/docker/infisical/redis_data:/data
+      - /srv/infisical/redis_data:/data
     environment:
       - ALLOW_EMPTY_PASSWORD=yes
     env_file: .env

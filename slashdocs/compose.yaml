@@ -3,7 +3,7 @@ services:
     image: versity/versitygw:v1.10.0@sha256:89cad13cc981986ee284cbafea4613f9533ce6fd5f37a2c96c4c4fb8adb3a316
     container_name: slashdocs-blob
     volumes:
-      - /volume1/docker/slashdocs/blob:/data
+      - /srv/slashdocs/blob:/data
     environment:
       ROOT_ACCESS_KEY_ID: ${BLOB_ACCESS_KEY_ID:?Missing BLOB_ACCESS_KEY_ID}
       ROOT_SECRET_ACCESS_KEY: ${BLOB_SECRET_ACCESS_KEY:?Missing BLOB_SECRET_ACCESS_KEY}
@@ -28,7 +28,7 @@ services:
     image: postgres:17-bookworm@sha256:b05ed042e6779f57c6a9b67eb475035c254a7ac8b6dfb1280491aa5bd83da3b8
     container_name: slashdocs-db
     volumes:
-      - /volume1/docker/slashdocs/postgres:/var/lib/postgresql/data
+      - /srv/slashdocs/postgres:/var/lib/postgresql/data
     environment:
       POSTGRES_DB: slashdocs
       POSTGRES_USER: slashdocs

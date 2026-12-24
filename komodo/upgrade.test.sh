@@ -32,8 +32,8 @@ version="$(sed -nE 's#.*ghcr.io/moghtech/komodo-periphery:([0-9.]+)@.*#\1#p' "$3
 [[ "$version" == 2000.0.0 ]]
 printf '%s %s\n' "$1" "$2" >> "$TRACE"
 case "$1 $2" in
-  'synology apply') printf '%s\n' "$version" > "$STATE_DIRECTORY/core-version" ;;
-  'debian apply') printf '%s\n' "$version" > "$STATE_DIRECTORY/agent-version" ;;
+  'debian apply') printf '%s\n' "$version" > "$STATE_DIRECTORY/core-version" ;;
+  'synology apply') printf '%s\n' "$version" > "$STATE_DIRECTORY/agent-version" ;;
 esac
 MOCK
 cat > "$scratch/bin/git" <<'MOCK'
@@ -59,7 +59,7 @@ case "${!#}" in
     case "$*" in
       *GetVersion*) printf '{"version":"%s"}\n' "$core" ;;
       *ListServers*)
-        printf '[{"name":"Local","info":{"version":"%s","state":"Ok"}},{"name":"debian-dev","info":{"version":"%s","state":"Ok"}}]\n' "$core" "$agent"
+        printf '[{"name":"debian-dev","info":{"version":"%s","state":"Ok"}},{"name":"Local","info":{"version":"%s","state":"Ok"}}]\n' "$core" "$agent"
         ;;
       *ListDockerContainers*) printf '[]\n' ;;
       *) exit 1 ;;
@@ -76,7 +76,7 @@ run_upgrade() {
 }
 
 run_upgrade
-printf '%s\n' 'synology prepare' 'debian prepare' 'synology apply' 'debian apply' > "$scratch/expected"
+printf '%s\n' 'debian prepare' 'synology prepare' 'debian apply' 'synology apply' > "$scratch/expected"
 cmp "$TRACE" "$scratch/expected"
 test -s "$STATE_DIRECTORY/applied-pins"
 run_upgrade
@@ -86,12 +86,12 @@ if KOMODO_SYNOLOGY_SSH_PORT=65536 run_upgrade >/dev/null 2>&1; then
   exit 1
 fi
 
-cp "$INSTALLED/compose.debian.yaml" "$DOWNLOADS/"
+cp "$INSTALLED/compose.synology.yaml" "$DOWNLOADS/"
 if run_upgrade >/dev/null 2>&1; then
   echo 'Mismatched pins were accepted' >&2
   exit 1
 fi
-cp "$INSTALLED/compose.synology.yaml" "$DOWNLOADS/"
+cp "$INSTALLED/compose.debian.yaml" "$DOWNLOADS/"
 if run_upgrade >/dev/null 2>&1; then
   echo 'An unattended downgrade was accepted' >&2
   exit 1

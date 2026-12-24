@@ -3,8 +3,8 @@ services:
     image: zefhemel/silverbullet:3.0.1-slim@sha256:111e1501cbe7b9c362b14c9ffb3ea1e8d5c32924dc9d46a127b4d790336c3ad0
     container_name: silverbullet
     volumes:
-      - /volume1/docker/silverbullet/data:/data
-      - /volume1/docker/silverbullet/space:/space
+      - /srv/silverbullet/data:/data
+      - /srv/silverbullet/space:/space
     environment:
       SB_HOSTNAME: 0.0.0.0
       SB_SHELL_BACKEND: 'off'

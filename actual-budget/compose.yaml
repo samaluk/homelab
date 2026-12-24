@@ -3,7 +3,7 @@ services:
     image: ghcr.io/matheusvellone/actual-ical:v0.6.14@sha256:e715487d8d11f2aa3421db18c69b7ba4c99ff2a0c9d9667a081e57b308196ddc
     container_name: actual-ical
     volumes:
-      - /volume1/docker/actual-ical:/app/.actual-cache
+      - /srv/actual-ical:/app/.actual-cache
     environment:
       ACTUAL_SERVER: ${ACTUAL_URL}
       ACTUAL_MAIN_PASSWORD: ${ACTUAL_MAIN_PASSWORD}
@@ -31,7 +31,7 @@ services:
     container_name: actual-server
 
     volumes:
-      - /volume1/docker/actual-budget/actual-data:/data:rw
+      - /srv/actual-budget/actual-data:/data:rw
     environment:
       - ACTUAL_PORT=5007
       - ACTUAL_UPLOAD_FILE_SYNC_SIZE_LIMIT_MB=50
@@ -53,7 +53,7 @@ services:
     image: mattyfaz/actualtap:v1.0.41@sha256:e849c5d70017f36f106d74fe33e14137e6d4193913964a89cb58e642fa439f89
     container_name: actualtap
     volumes:
-      - /volume1/docker/actual-tap:/app/data
+      - /srv/actual-tap:/app/data
     environment:
       - TZ=America/Santiago
       - API_KEY=${ACTUAL_TAP_APIKEY}

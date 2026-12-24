@@ -3,11 +3,11 @@ services:
     image: linuxserver/homeassistant:2026.12.2@sha256:338aa7ac163c40bc47a25fe10d728cfa4215d749b061a42ff00524461b202593
     container_name: home-assistant
     volumes:
-      - /volume1/docker/home-assistant:/config
+      - /srv/home-assistant:/config
       - /etc/localtime:/etc/localtime:ro
     environment:
-      PUID: 1026
-      PGID: 100
+      PUID: 1000
+      PGID: 1000
       TZ: America/Santiago
     network_mode: host
     restart: always

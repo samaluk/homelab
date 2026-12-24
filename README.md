@@ -4,10 +4,11 @@ Docker Compose stacks for a personal homelab, deployed with [Komodo](https://kom
 
 ## Servers
 
-- `Local`: Synology NAS; runs Komodo Core and the existing stacks below.
-- [`debian-dev`](hosts/debian-dev/README.md): Debian host for additional Compose
-  stacks. Docker runs alongside the existing K3s workloads. Komodo manages its
-  Docker workloads; K3s retains its own workloads.
+- [`debian-dev`](hosts/debian-dev/README.md): Primary Debian host running
+  Komodo Core, Traefik ingress, Infisical, and daily-driver Compose stacks
+  alongside K3s workloads.
+- `Local`: Synology NAS; runs media, Immich, Pi-hole, and archive workloads
+  with a remote Komodo Periphery agent.
 
 Komodo itself uses [separate Compose manifests and a local upgrade timer](komodo/README.md).
 Its rollout does not depend on the stack redeploy API.
