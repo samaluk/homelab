@@ -27,11 +27,6 @@
       "automerge": true
     },
     {
-      "description": "Review the bundled Git version and rebuild the Synology compatibility binaries before updating Forgejo.",
-      "matchPackageNames": ["codeberg.org/forgejo/forgejo"],
-      "automerge": false
-    },
-    {
       "description": "Major updates require review of breaking changes and migration steps.",
       "matchUpdateTypes": [
         "major"
@@ -82,7 +77,7 @@
     },
     {
       "matchFileNames": [
-        "komodo/compose.synology.yaml"
+        "komodo/compose.debian.yaml"
       ],
       "matchPackageNames": [
         "ghcr.io/ferretdb/ferretdb",

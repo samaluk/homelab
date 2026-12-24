@@ -78,11 +78,11 @@ wait_for_komodo() {
   return 1
 }
 
-nas_rollout prepare
 bash "$directory/apply-pins.sh" debian prepare "$core" "$agent"
-nas_rollout apply
-wait_for_komodo Local
+nas_rollout prepare
 bash "$directory/apply-pins.sh" debian apply "$core" "$agent"
-wait_for_komodo Local debian-dev
+wait_for_komodo debian-dev
+nas_rollout apply
+wait_for_komodo debian-dev Local
 mv -- "$stage/applied-pins" "$state/applied-pins"
 echo "Applied Komodo $version from $revision on both hosts"

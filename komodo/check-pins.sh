@@ -28,9 +28,9 @@ read_image() {
 
 core_repository=ghcr.io/moghtech/komodo-core
 agent_repository=ghcr.io/moghtech/komodo-periphery
-core="$(read_image "$core_repository" "$directory/compose.synology.yaml")"
-local_agent="$(read_image "$agent_repository" "$directory/compose.synology.yaml")"
-remote_agent="$(read_image "$agent_repository" "$directory/compose.debian.yaml")"
+core="$(read_image "$core_repository" "$directory/compose.debian.yaml")"
+local_agent="$(read_image "$agent_repository" "$directory/compose.debian.yaml")"
+remote_agent="$(read_image "$agent_repository" "$directory/compose.synology.yaml")"
 
 version="$(check_pair "$core" "$local_agent")"
 if [[ "$local_agent" != "$remote_agent" ]]; then

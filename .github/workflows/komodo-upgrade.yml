@@ -22,5 +22,6 @@ jobs:
         run: |
           bash komodo/check-pins.sh
           shellcheck komodo/*.sh hosts/debian-dev/komodo-upgrade/*.sh
-          docker compose -f komodo/compose.debian.yaml config --quiet
+          KOMODO_DB_USERNAME=ci KOMODO_DB_PASSWORD=ci docker compose -f komodo/compose.debian.yaml config --quiet
+          docker compose -f komodo/compose.synology.yaml config --quiet
           bash komodo/upgrade.test.sh

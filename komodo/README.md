@@ -1,18 +1,17 @@
 # Komodo control plane
 
 This directory contains the Compose manifests for the Komodo control plane.
-Do not register it as a Komodo-managed stack. Synology runs Core and local
-Periphery in Compose project `komodo`. Debian runs Periphery in Compose
-project `komodo-periphery`.
+Do not register it as a Komodo-managed stack. Debian (`debian-dev`) runs Core,
+FerretDB, Postgres, and local Periphery in Compose project `komodo`. Synology
+(`Local`) runs Periphery only in Compose project `komodo`.
 
 Run `bash komodo/check-pins.sh` to see the release pinned in Git. Check Core
 and the server list in Komodo to see what's running. Merging new pins does
 not install them until the rollout runs.
 
-On Synology, preserve project `komodo`, its database volumes, keys, bind mounts,
-and port 9120. If the local rollout has not run, the NAS uses
-`/volume1/docker/komodo/ferretdb.compose.yaml`. Always pass
-`--env-file /volume1/docker/komodo/compose.env` when running Compose on the NAS.
+On Debian, preserve project `komodo`, its database volumes, keys, bind mounts,
+`/srv/komodo/compose.env`, and port 9120. Always pass
+`--env-file /srv/komodo/compose.env` when running Compose on Debian.
 Do not copy the database credentials into Git or GitHub Actions.
 
 ## Release flow
@@ -109,9 +108,10 @@ to `km database restore` inside Core; the newest folder on disk may not be the
 one that passed the check. Do not delete or recreate the database volumes.
 
 For direct host recovery, use Compose with manifests from a trusted known-good
-commit, preserving `-p komodo` and `--env-file /volume1/docker/komodo/compose.env`
-on the NAS, and `-p komodo-periphery` on Debian. Apply only `core periphery`
-on Synology and only `periphery` on Debian with `--no-deps`.
+commit, preserving `-p komodo` and `--env-file /srv/komodo/compose.env`
+on Debian, and `-p komodo` with `--env-file /volume1/docker/komodo/compose.env`
+on Synology. Apply `core periphery` on Debian and `periphery` on Synology with
+`--no-deps`.
 Each host keeps the most recently attempted manifest at
 `/var/lib/komodo-upgrade/compose.yaml` for inspection; it may not be the last
 known-good release.

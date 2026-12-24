@@ -100,6 +100,140 @@ http:
       middlewares: [hsts]
       tls:
         certResolver: '{{ env "TRAEFIK_CERT_RESOLVER" }}'
+    # Synology-resident stacks routed explicitly after Traefik moved to debian-dev.
+    bazarr:
+      rule: 'Host(`bazarr.{{ env "TRAEFIK_DOMAIN" }}`)'
+      entryPoints: [websecure]
+      service: bazarr
+      middlewares: [hsts]
+      tls:
+        certResolver: '{{ env "TRAEFIK_CERT_RESOLVER" }}'
+    immich:
+      rule: 'Host(`immich.{{ env "TRAEFIK_DOMAIN" }}`)'
+      entryPoints: [websecure]
+      service: immich
+      middlewares: [hsts]
+      tls:
+        certResolver: '{{ env "TRAEFIK_CERT_RESOLVER" }}'
+    jellyfin:
+      rule: 'Host(`jellyfin.{{ env "TRAEFIK_DOMAIN" }}`)'
+      entryPoints: [websecure]
+      service: jellyfin
+      middlewares: [hsts]
+      tls:
+        certResolver: '{{ env "TRAEFIK_CERT_RESOLVER" }}'
+    lidarr:
+      rule: 'Host(`lidarr.{{ env "TRAEFIK_DOMAIN" }}`)'
+      entryPoints: [websecure]
+      service: lidarr
+      middlewares: [hsts]
+      tls:
+        certResolver: '{{ env "TRAEFIK_CERT_RESOLVER" }}'
+    maintainerr:
+      rule: 'Host(`maintainerr.{{ env "TRAEFIK_DOMAIN" }}`)'
+      entryPoints: [websecure]
+      service: maintainerr
+      middlewares: [hsts]
+      tls:
+        certResolver: '{{ env "TRAEFIK_CERT_RESOLVER" }}'
+    prowlarr:
+      rule: 'Host(`prowlarr.{{ env "TRAEFIK_DOMAIN" }}`)'
+      entryPoints: [websecure]
+      service: prowlarr
+      middlewares: [hsts]
+      tls:
+        certResolver: '{{ env "TRAEFIK_CERT_RESOLVER" }}'
+    qbittorrent:
+      rule: 'Host(`qbittorrent.{{ env "TRAEFIK_DOMAIN" }}`)'
+      entryPoints: [websecure]
+      service: qbittorrent
+      middlewares: [hsts]
+      tls:
+        certResolver: '{{ env "TRAEFIK_CERT_RESOLVER" }}'
+    radarr:
+      rule: 'Host(`radarr.{{ env "TRAEFIK_DOMAIN" }}`)'
+      entryPoints: [websecure]
+      service: radarr
+      middlewares: [hsts]
+      tls:
+        certResolver: '{{ env "TRAEFIK_CERT_RESOLVER" }}'
+    seerr:
+      rule: 'Host(`seerr.{{ env "TRAEFIK_DOMAIN" }}`) || Host(`overseerr.{{ env "TRAEFIK_DOMAIN" }}`)'
+      entryPoints: [websecure]
+      service: seerr
+      middlewares: [hsts]
+      tls:
+        certResolver: '{{ env "TRAEFIK_CERT_RESOLVER" }}'
+    sonarr:
+      rule: 'Host(`sonarr.{{ env "TRAEFIK_DOMAIN" }}`)'
+      entryPoints: [websecure]
+      service: sonarr
+      middlewares: [hsts]
+      tls:
+        certResolver: '{{ env "TRAEFIK_CERT_RESOLVER" }}'
+    tautulli:
+      rule: 'Host(`tautulli.{{ env "TRAEFIK_DOMAIN" }}`)'
+      entryPoints: [websecure]
+      service: tautulli
+      middlewares: [hsts]
+      tls:
+        certResolver: '{{ env "TRAEFIK_CERT_RESOLVER" }}'
+    uptime-kuma:
+      rule: 'Host(`uptime-kuma.{{ env "TRAEFIK_DOMAIN" }}`)'
+      entryPoints: [websecure]
+      service: uptime-kuma
+      middlewares: [hsts]
+      tls:
+        certResolver: '{{ env "TRAEFIK_CERT_RESOLVER" }}'
+    wizarr:
+      rule: 'Host(`wizarr.{{ env "TRAEFIK_DOMAIN" }}`)'
+      entryPoints: [websecure]
+      service: wizarr
+      middlewares: [hsts]
+      tls:
+        certResolver: '{{ env "TRAEFIK_CERT_RESOLVER" }}'
+    miniflux:
+      rule: 'Host(`miniflux.{{ env "TRAEFIK_DOMAIN" }}`)'
+      entryPoints: [websecure]
+      service: miniflux
+      middlewares: [hsts]
+      tls:
+        certResolver: '{{ env "TRAEFIK_CERT_RESOLVER" }}'
+    ntfy:
+      rule: 'Host(`ntfy.{{ env "TRAEFIK_DOMAIN" }}`)'
+      entryPoints: [websecure]
+      service: ntfy
+      middlewares: [hsts]
+      tls:
+        certResolver: '{{ env "TRAEFIK_CERT_RESOLVER" }}'
+    llm:
+      rule: 'Host(`llm.{{ env "TRAEFIK_DOMAIN" }}`)'
+      entryPoints: [websecure]
+      service: llm
+      middlewares: [hsts, streaming]
+      tls:
+        certResolver: '{{ env "TRAEFIK_CERT_RESOLVER" }}'
+    resume:
+      rule: 'Host(`resume.{{ env "TRAEFIK_DOMAIN" }}`)'
+      entryPoints: [websecure]
+      service: resume
+      middlewares: [hsts]
+      tls:
+        certResolver: '{{ env "TRAEFIK_CERT_RESOLVER" }}'
+    rewindarr:
+      rule: 'Host(`rewindarr.{{ env "TRAEFIK_DOMAIN" }}`)'
+      entryPoints: [websecure]
+      service: rewindarr
+      middlewares: [hsts]
+      tls:
+        certResolver: '{{ env "TRAEFIK_CERT_RESOLVER" }}'
+    trek:
+      rule: 'Host(`trek.{{ env "TRAEFIK_DOMAIN" }}`)'
+      entryPoints: [websecure]
+      service: trek
+      middlewares: [hsts]
+      tls:
+        certResolver: '{{ env "TRAEFIK_CERT_RESOLVER" }}'
   services:
     photos:
       loadBalancer:
@@ -115,12 +249,12 @@ http:
       loadBalancer:
         serversTransport: default
         servers:
-          - url: 'http://{{ env "TRAEFIK_NAS_HOST" }}:8123'
+          - url: 'http://{{ env "TRAEFIK_DEBIAN_HOST" }}:8123'
     komodo:
       loadBalancer:
         serversTransport: default
         servers:
-          - url: 'http://{{ env "TRAEFIK_NAS_HOST" }}:9120'
+          - url: 'http://{{ env "TRAEFIK_DEBIAN_HOST" }}:9120'
     pihole:
       loadBalancer:
         serversTransport: default
@@ -171,6 +305,101 @@ http:
         serversTransport: default
         servers:
           - url: 'http://{{ env "TRAEFIK_NAS_HOST" }}:25565'
+    bazarr:
+      loadBalancer:
+        serversTransport: default
+        servers:
+          - url: 'http://{{ env "TRAEFIK_NAS_HOST" }}:6767'
+    immich:
+      loadBalancer:
+        serversTransport: default
+        servers:
+          - url: 'http://{{ env "TRAEFIK_NAS_HOST" }}:2283'
+    jellyfin:
+      loadBalancer:
+        serversTransport: default
+        servers:
+          - url: 'http://{{ env "TRAEFIK_NAS_HOST" }}:8096'
+    lidarr:
+      loadBalancer:
+        serversTransport: media
+        servers:
+          - url: 'http://{{ env "TRAEFIK_NAS_HOST" }}:8686'
+    maintainerr:
+      loadBalancer:
+        serversTransport: default
+        servers:
+          - url: 'http://{{ env "TRAEFIK_NAS_HOST" }}:6246'
+    prowlarr:
+      loadBalancer:
+        serversTransport: default
+        servers:
+          - url: 'http://{{ env "TRAEFIK_NAS_HOST" }}:9696'
+    qbittorrent:
+      loadBalancer:
+        serversTransport: default
+        servers:
+          - url: 'http://{{ env "TRAEFIK_NAS_HOST" }}:9865'
+    radarr:
+      loadBalancer:
+        serversTransport: default
+        servers:
+          - url: 'http://{{ env "TRAEFIK_NAS_HOST" }}:7878'
+    seerr:
+      loadBalancer:
+        serversTransport: default
+        servers:
+          - url: 'http://{{ env "TRAEFIK_NAS_HOST" }}:5055'
+    sonarr:
+      loadBalancer:
+        serversTransport: default
+        servers:
+          - url: 'http://{{ env "TRAEFIK_NAS_HOST" }}:8989'
+    tautulli:
+      loadBalancer:
+        serversTransport: default
+        servers:
+          - url: 'http://{{ env "TRAEFIK_NAS_HOST" }}:8181'
+    uptime-kuma:
+      loadBalancer:
+        serversTransport: default
+        servers:
+          - url: 'http://{{ env "TRAEFIK_NAS_HOST" }}:3444'
+    wizarr:
+      loadBalancer:
+        serversTransport: default
+        servers:
+          - url: 'http://{{ env "TRAEFIK_NAS_HOST" }}:5690'
+    miniflux:
+      loadBalancer:
+        serversTransport: default
+        servers:
+          - url: 'http://{{ env "TRAEFIK_NAS_HOST" }}:7006'
+    ntfy:
+      loadBalancer:
+        serversTransport: default
+        servers:
+          - url: 'http://{{ env "TRAEFIK_NAS_HOST" }}:6741'
+    llm:
+      loadBalancer:
+        serversTransport: default
+        servers:
+          - url: 'http://{{ env "TRAEFIK_NAS_HOST" }}:8087'
+    resume:
+      loadBalancer:
+        serversTransport: default
+        servers:
+          - url: 'http://{{ env "TRAEFIK_NAS_HOST" }}:8091'
+    rewindarr:
+      loadBalancer:
+        serversTransport: default
+        servers:
+          - url: 'http://{{ env "TRAEFIK_NAS_HOST" }}:8383'
+    trek:
+      loadBalancer:
+        serversTransport: default
+        servers:
+          - url: 'http://{{ env "TRAEFIK_NAS_HOST" }}:3500'
   serversTransports:
     dsm:
       serverName: 'dsm.{{ env "TRAEFIK_DOMAIN" }}'

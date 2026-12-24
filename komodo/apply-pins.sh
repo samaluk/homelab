@@ -23,6 +23,6 @@ awk -v host="$host" -v core="$core" -v agent="$agent" '
     agent_count++
   }
   {print}
-  END {if (agent_count != 1 || core_count != (host == "synology")) exit 1}
+  END {if (agent_count != 1 || core_count != (host == "debian")) exit 1}
 ' "$directory/compose.$host.yaml" > "$manifest"
 bash "$directory/rollout.sh" "$host" "$phase" "$manifest"

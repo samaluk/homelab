@@ -13,6 +13,8 @@ services:
       - PGID=100
       - TZ=America/Santiago
       - NEXT_PUBLIC_SITE_URL=https://rewindarr.${TRAEFIK_DOMAIN:-malukzedan.synology.me}
+    ports:
+      - '8383:8383'
     networks:
       - proxy
     restart: always

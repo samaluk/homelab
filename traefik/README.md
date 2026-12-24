@@ -7,11 +7,11 @@ run beside DSM while application routes and router cutover are prepared.
 
 ## Migration architecture
 
-Traefik publishes HTTP on NAS port **8880** and HTTPS on **8443** so it can run
-beside DSM. The UDM eventually forwards public TCP **80 → NAS:8880** and
-**443 → NAS:8443**. Check LAN hairpin access and any local DNS overrides before
-switching HTTPS. Keep DSM's existing rules and application port bindings for
-rollback; changing router forwarding is a separate operational step.
+Traefik runs on `debian-dev` (`192.168.1.66`), binding HTTP on port **8880** and
+HTTPS on **8443** to `TRAEFIK_DEBIAN_HOST` so it does not collide with Tailscale
+Serve on `100.64.133.68:8443`. The UDM forwards public TCP **80 → 192.168.1.66:8880**
+and **443 → 192.168.1.66:8443**. Synology-resident stacks are routed via explicit
+file-provider backends in `dynamic/host-services.yaml` using `TRAEFIK_NAS_HOST`.
 
 Application containers opt in with `traefik.enable=true`, a hostname label
 and an internal backend port. They join the external `homelab-proxy`
@@ -139,11 +139,11 @@ recreation for this repair.
 
 Store runtime configuration in Infisical **prod /traefik**, matching the stack
 name. Keep certificate accounts and private keys under
-`/volume1/docker/traefik`; never commit them or expose them in logs.
+`/srv/traefik`; never commit them or expose them in logs.
 Traefik runs as container root (UID/GID 0:0). Pre-create
-`/volume1/docker/traefik/acme/` with mode 0700. Below that mounted directory,
-create `/volume1/docker/traefik/acme/letsencrypt/` and
-`/volume1/docker/traefik/acme/staging/` with mode 0700, each containing
+`/srv/traefik/acme/` with mode 0700. Below that mounted directory,
+create `/srv/traefik/acme/letsencrypt/` and
+`/srv/traefik/acme/staging/` with mode 0700, each containing
 `production.json` and `staging.json` with mode 0600.
 Docker's root process can write the bind without changing ownership of existing
 application directories.

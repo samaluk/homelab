@@ -19,25 +19,28 @@ case "$host" in
     docker=(/usr/local/bin/docker)
     compose=(/usr/local/bin/docker-compose -p komodo --project-directory "$project" --env-file "$project/compose.env" -f "$manifest")
     [[ -s "$project/compose.env" ]] || fail 'NAS compose.env is missing'
-    services=(core periphery)
-    for volume in komodo_keys komodo_postgres-data komodo_ferretdb-state; do
-      "${docker[@]}" volume inspect "$volume" >/dev/null || fail 'Existing NAS Komodo volumes are required'
-    done
-    for service in core periphery postgres ferretdb; do
-      [[ -n "$("${compose[@]}" ps -q "$service")" ]] || fail "Existing NAS $service is not running"
-    done
+    services=(periphery)
+    "${docker[@]}" volume inspect komodo_keys >/dev/null || fail 'Existing NAS Komodo keys volume is required'
+    [[ -n "$("${compose[@]}" ps -q periphery)" ]] || fail 'Existing NAS periphery is not running'
     ;;
   debian)
+    project=/srv/komodo
     docker=(docker)
-    compose=(docker compose -p komodo-periphery --project-directory /etc/komodo -f "$manifest")
-    services=(periphery)
+    compose=(docker compose -p komodo --project-directory "$project" --env-file "$project/compose.env" -f "$manifest")
+    [[ -s "$project/compose.env" ]] || fail 'Debian compose.env is missing'
+    services=(core periphery)
     if systemctl is-active --quiet periphery.service || systemctl is-enabled --quiet periphery.service; then
       fail 'Complete the one-time Debian systemd-to-Compose migration first'
     fi
     for file in /etc/komodo/periphery.config.toml /etc/komodo/keys/periphery.key /etc/komodo/keys/core.pub; do
       [[ -s "$file" ]] || fail "Required agent file is missing: $file"
     done
-    [[ -n "$("${compose[@]}" ps -q periphery)" ]] || fail 'Existing Debian Periphery container is not running'
+    for volume in komodo_keys komodo_postgres-data komodo_ferretdb-state; do
+      "${docker[@]}" volume inspect "$volume" >/dev/null || fail 'Existing Debian Komodo volumes are required'
+    done
+    for service in core periphery postgres ferretdb; do
+      [[ -n "$("${compose[@]}" ps -q "$service")" ]] || fail "Existing Debian $service is not running"
+    done
     ;;
   *) exit 2 ;;
 esac
@@ -81,7 +84,7 @@ require_recent_backup() {
   fail 'Core upgrade requires a readable database backup less than 36 hours old'
 }
 
-if [[ "$host" == synology ]]; then
+if [[ "$host" == debian ]]; then
   [[ -n "$desired_core" ]] || fail 'The desired Core image was not found'
   core="$("${compose[@]}" ps -q core)"
   running_core="$("${docker[@]}" inspect --format '{{.Config.Image}}' "$core")"
