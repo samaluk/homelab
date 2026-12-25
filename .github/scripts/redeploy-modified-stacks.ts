@@ -72,7 +72,6 @@ const komodo = KomodoClient(url, {
 
 interface StackTarget {
   name: string;
-  id: string;
   host: string;
   watched: string[];
   changed: string[];
@@ -115,11 +114,12 @@ if (!exclusionTagId) {
 }
 console.log(`Exclusion tag id: ${exclusionTagId}\n`);
 
-const stacks = await komodo.read("ListStacks", {});
+const stacks = await komodo.read("ListFullStacks", { limit: 0 });
 console.log(`Found ${stacks.length} stack(s).`);
 
 for (const stack of stacks) {
-  const { name, id, tags, info } = stack;
+  const { name, tags, config: cfg } = stack;
+  if (!tags || !cfg) throw new Error(`Komodo returned ${name} without its tags or config`);
   if (tags.includes(exclusionTagId)) {
     console.log(`Skipping  ${name} (excluded)`);
     skipped.push(name);
@@ -127,7 +127,6 @@ for (const stack of stacks) {
   }
 
   // Resolve watched paths from the stack config (mirrors Komodo's diff).
-  const cfg = (await komodo.read("GetStack", { stack: id })).config;
   const runDir = (cfg.run_directory ?? "").replace(/^\.\/+/, "");
   const composeFiles =
     cfg.file_paths && cfg.file_paths.length > 0 ? cfg.file_paths : ["compose.yaml"];
@@ -147,7 +146,7 @@ for (const stack of stacks) {
     continue;
   }
 
-  targets.push({ name, id, host: info.swarm_id || info.server_id, watched, changed });
+  targets.push({ name, host: cfg.swarm_id || cfg.server_id || "", watched, changed });
 }
 
 console.log("");
@@ -226,7 +225,7 @@ async function deploy(t: StackTarget): Promise<void> {
   try {
     const update = await komodo.execute_and_poll(
       "DeployStackIfChanged",
-      { stack: t.id },
+      { stack: t.name },
       { timeout_ms: DEPLOY_TIMEOUT_MS },
     );
     if (!update.success) {
