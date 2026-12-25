@@ -10,16 +10,18 @@ async function redeploy(stacks: Record<string, FakeStack>, changed: string[]) {
   const started: string[] = [];
   const runningAtStart: Record<string, number> = {};
 
-  const answer = (type: string, params: Record<string, string>) => {
+  const answer = (type: string, params: Record<string, string> & { limit?: number }) => {
     if (type === "GetTag") return { _id: { $oid: "excluded" } };
-    if (type === "ListStacks")
-      return Object.entries(stacks).map(([name, stack]) => ({
-        id: name,
-        name,
-        tags: stack.excluded ? ["excluded"] : [],
-        info: { server_id: stack.server, swarm_id: "" },
-      }));
-    if (type === "GetStack") return { config: { run_directory: params.stack } };
+    if (type === "ListFullStacks") {
+      const { limit = 50 } = params;
+      return Object.entries(stacks)
+        .map(([name, stack]) => ({
+          name,
+          tags: stack.excluded ? ["excluded"] : [],
+          config: { server_id: stack.server, swarm_id: "", run_directory: name },
+        }))
+        .slice(0, limit || undefined);
+    }
     if (type === "DeployStackIfChanged") {
       const host = stacks[params.stack].server;
       const count = (running.get(host) ?? 0) + 1;
@@ -120,4 +122,15 @@ test.concurrent("Infisical and Traefik wait until every other deploy has finishe
 
   expect(run.started).toEqual(["plex", "sonarr", "infisical", "traefik"]);
   expect(run.runningAtStart).toEqual({ plex: 0, sonarr: 0, infisical: 0, traefik: 0 });
+}, 20_000);
+
+test.concurrent("a stack past Komodo's default page of 50 still deploys", async () => {
+  const names = Array.from({ length: 51 }, (_, i) => `stack-${i}`);
+  const run = await redeploy(
+    Object.fromEntries(names.map((name) => [name, { server: "nas" }])),
+    ["stack-50"],
+  );
+
+  expect(run.started).toEqual(["stack-50"]);
+  expect(run.output).toContain("Summary: 1 deployed, 0 already current, 50 unchanged, 0 skipped, 0 failed");
 }, 20_000);
