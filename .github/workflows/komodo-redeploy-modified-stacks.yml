@@ -20,10 +20,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: komodo-redeploy
+  queue: max
+
 jobs:
   redeploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 120
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -43,7 +47,7 @@ jobs:
         id: diff
         # On push, diff before..after. For scheduled/manual runs there is no
         # single diff, so leave CHANGED_FILES empty — the script runs in drift
-        # mode and queues every non-excluded stack for reconciliation.
+        # mode and checks every non-excluded stack for reconciliation.
         if: github.event_name == 'push'
         env:
           BEFORE: ${{ github.event.before }}
