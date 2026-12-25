@@ -1,6 +1,6 @@
 services:
   home-assistant:
-    image: linuxserver/homeassistant:2026.12.2@sha256:338aa7ac163c40bc47a25fe10d728cfa4215d749b061a42ff00524461b202593
+    image: linuxserver/homeassistant:2026.12.3@sha256:7d0ba607727132abef9c2c8b5292885d9a1c0b382d6543aff0b019e00d26d9f4
     container_name: home-assistant
     volumes:
       - /srv/home-assistant:/config
