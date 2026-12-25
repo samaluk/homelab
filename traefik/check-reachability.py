@@ -26,10 +26,10 @@ WEBSOCKETS = {
 }
 
 
-def check(name, args, websocket=False):
+def check(name, args, context, websocket=False):
     host = f"{name}.{args.domain}"
     conn = http.client.HTTPSConnection(host, args.port, timeout=args.timeout,
-                                       context=ssl.create_default_context())
+                                       context=context)
     if args.connect:
         # Keep the URL hostname for TLS SNI and certificate verification.
         conn._create_connection = lambda address, timeout, source_address: (
@@ -76,8 +76,9 @@ def main():
     jobs = [(name, False) for name in HOSTS]
     if args.websockets:
         jobs += [(name, True) for name in WEBSOCKETS]
+    context = ssl.create_default_context()
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
-        results = list(pool.map(lambda job: check(job[0], args, job[1]), jobs))
+        results = list(pool.map(lambda job: check(job[0], args, context, job[1]), jobs))
     for item in results:
         status = item.get("status", item.get("error"))
         label = ("AUTH" if item.get("auth_required") else "OK" if item["ok"] else
