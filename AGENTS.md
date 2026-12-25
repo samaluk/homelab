@@ -35,9 +35,9 @@ runtime configuration and secrets.
 
 Changes must reach `main` through a pull request. A push to `main` starts
 `.github/workflows/komodo-redeploy-modified-stacks.yml`, which compares the push,
-maps changed files to Komodo's watched stack files, and queues
-`DeployStackIfChanged` only for affected stacks. Scheduled and manually
-dispatched runs reconcile every non-excluded stack.
+maps changed files to Komodo's watched stack files, and runs
+`DeployStackIfChanged` only for affected stacks, one at a time per server.
+Scheduled and manually dispatched runs reconcile every non-excluded stack.
 
 Changing a stack's watched `compose.yaml` therefore deploys that stack after the
 PR is merged. Documentation-only or unrelated root changes do not select a

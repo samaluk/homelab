@@ -11,10 +11,10 @@
  * Behavior:
  *   - Push trigger: the workflow passes the list of changed files (newline- or
  *     NUL-separated) in CHANGED_FILES. Only stacks whose watched files appear
- *     in that diff are queued for DeployStackIfChanged. The summary reports the
+ *     in that diff run DeployStackIfChanged. The summary reports the
  *     changed files per stack, so it reflects what actually happened.
  *   - Schedule / workflow_dispatch: no single diff is available, so CHANGED_FILES
- *     is empty and every non-excluded stack is queued as a drift reconciliation
+ *     is empty and every non-excluded stack is checked as a drift reconciliation
  *     (Komodo's DeployStackIfChanged still no-ops stacks that haven't changed).
  *
  * Watched files for a stack = its `run_directory` joined with each `file_paths`
@@ -27,9 +27,11 @@
  *                 CHANGED_FILES (changed paths from the push; newline- or NUL-separated)
  *                 KOMODO_DRY_RUN ("1" to log without deploying)
  *
- * Uses fire-and-forget `execute`: Komodo's /execute response carries no update
- * `_id`, so the client's poll helper returns immediately without polling. We
- * hand the deploy to Komodo and trust DeployStackIfChanged to apply it.
+ * Each server runs one deploy at a time, and servers proceed in parallel. The
+ * script follows every deploy to completion and fails when Komodo reports that
+ * one failed. A burst of concurrent recreates saturates the NAS disk. Infisical
+ * and Traefik go last, alone: other deploys read secrets from Infisical, and
+ * this script reaches Komodo through Traefik.
  */
 import { appendFile } from "node:fs/promises";
 import { ensureLocalStorage } from "../../.agents/skills/homelab-komodo/scripts/komodo/polyfill.ts";
@@ -49,6 +51,8 @@ if (!url || !key || !secret) {
 }
 
 const exclusionTagName = process.env.KOMODO_EXCLUSION_TAG?.trim() || "template";
+const DEPLOY_TIMEOUT_MS = 15 * 60_000;
+const SHARED_STACKS = ["infisical", "traefik"];
 const dryRun = process.env.KOMODO_DRY_RUN === "1";
 
 const changedFiles = (process.env.CHANGED_FILES ?? "")
@@ -69,20 +73,22 @@ const komodo = KomodoClient(url, {
 interface StackTarget {
   name: string;
   id: string;
+  host: string;
   watched: string[];
   changed: string[];
 }
 
 const skipped: string[] = [];
 const targets: StackTarget[] = [];
-const queued: string[] = [];
+const deployed: string[] = [];
+const alreadyCurrent: string[] = [];
 const failed: { name: string; error: string }[] = [];
 
 console.log(`Komodo: ${url}`);
 console.log(`Exclusion tag: "${exclusionTagName}"${dryRun ? "  (DRY RUN)" : ""}`);
 console.log(
   driftMode
-    ? "Mode: drift (no push diff supplied — queueing every non-excluded stack)\n"
+    ? "Mode: drift (no push diff supplied — checking every non-excluded stack)\n"
     : `Mode: diff (${changedFiles.length} changed file(s))\n`,
 );
 
@@ -113,7 +119,7 @@ const stacks = await komodo.read("ListStacks", {});
 console.log(`Found ${stacks.length} stack(s).`);
 
 for (const stack of stacks) {
-  const { name, id, tags } = stack;
+  const { name, id, tags, info } = stack;
   if (tags.includes(exclusionTagId)) {
     console.log(`Skipping  ${name} (excluded)`);
     skipped.push(name);
@@ -141,7 +147,7 @@ for (const stack of stacks) {
     continue;
   }
 
-  targets.push({ name, id, watched, changed });
+  targets.push({ name, id, host: info.swarm_id || info.server_id, watched, changed });
 }
 
 console.log("");
@@ -151,31 +157,20 @@ if (targets.length === 0) {
   console.log(`${targets.length} stack(s) to deploy:\n`);
 }
 
-for (const t of targets) {
-  const label = driftMode ? t.name : `${t.name}  [${t.changed.join(", ")}]`;
-  if (dryRun) {
-    console.log(`Would deploy ${label}`);
-    continue;
-  }
-  console.log(`Deploying ${label}`);
-  try {
-    await komodo.execute("DeployStackIfChanged", { stack: t.id });
-    console.log(`  -> queued`);
-    queued.push(t.name);
-  } catch (err) {
-    const msg =
-      err && typeof err === "object" && "result" in err
-        ? JSON.stringify((err as { result?: unknown }).result)
-        : err instanceof Error
-          ? err.message
-          : String(err);
-    console.log(`  -> FAILED: ${msg}`);
-    failed.push({ name: t.name, error: msg });
-  }
-}
+const sharedTargets = targets.filter((t) => SHARED_STACKS.includes(t.name));
+const targetsByHost = Map.groupBy(
+  targets.filter((t) => !SHARED_STACKS.includes(t.name)),
+  (t) => t.host,
+);
+await Promise.all(
+  [...targetsByHost.values()].map(async (hostTargets) => {
+    for (const t of hostTargets) await deploy(t);
+  }),
+);
+for (const t of sharedTargets) await deploy(t);
 
 console.log("");
-const headline = dryRun ? `${targets.length} would deploy` : `${queued.length} queued`;
+const headline = dryRun ? `${targets.length} would deploy` : `${deployed.length} deployed, ${alreadyCurrent.length} already current`;
 const unchangedCount = stacks.length - skipped.length - targets.length;
 console.log(
   `Summary: ${headline}, ${unchangedCount} unchanged, ${skipped.length} skipped, ${failed.length} failed`,
@@ -190,7 +185,7 @@ if (process.env.GITHUB_STEP_SUMMARY) {
   lines.push(`- Mode: ${driftMode ? "drift (no push diff)" : `diff (${changedFiles.length} changed file(s))`}`);
   const countLine = dryRun
     ? `- Would deploy: **${targets.length}** · Unchanged: **${stacks.length - skipped.length - targets.length}** · Skipped: **${skipped.length}** · Failed: **${failed.length}**`
-    : `- Queued: **${queued.length}** · Unchanged: **${stacks.length - skipped.length - targets.length}** · Skipped: **${skipped.length}** · Failed: **${failed.length}**`;
+    : `- Deployed: **${deployed.length}** · Already current: **${alreadyCurrent.length}** · Unchanged: **${stacks.length - skipped.length - targets.length}** · Skipped: **${skipped.length}** · Failed: **${failed.length}**`;
   lines.push(countLine);
 
   if (changedFiles.length) {
@@ -198,12 +193,12 @@ if (process.env.GITHUB_STEP_SUMMARY) {
     for (const f of changedFiles) lines.push(`- \`${f}\``);
   }
   if (targets.length) {
-    lines.push(`\n**${dryRun ? "Would deploy" : "Queued"}:**`);
+    lines.push(`\n**${dryRun ? "Would deploy" : "Deployed"}:**`);
     lines.push("| Stack | Changed file(s) |");
     lines.push("|---|---|");
     const sanitize = (s: string) => s.replace(/[\r\n]+/g, " ").replace(/\|/g, "\\|");
-    const queuedSet = new Set(queued);
-    const rows = dryRun ? targets : targets.filter((t) => queuedSet.has(t.name));
+    const deployedSet = new Set(deployed);
+    const rows = dryRun ? targets : targets.filter((t) => deployedSet.has(t.name));
     for (const t of rows) {
       lines.push(`| ${sanitize(t.name)} | ${driftMode ? "_(drift)_" : sanitize(t.changed.join(", "))} |`);
     }
@@ -220,6 +215,36 @@ if (process.env.GITHUB_STEP_SUMMARY) {
 }
 
 if (failed.length > 0) process.exit(1);
+
+async function deploy(t: StackTarget): Promise<void> {
+  const label = driftMode ? t.name : `${t.name}  [${t.changed.join(", ")}]`;
+  if (dryRun) {
+    console.log(`Would deploy ${label}`);
+    return;
+  }
+  console.log(`Deploying ${label}`);
+  try {
+    const update = await komodo.execute_and_poll(
+      "DeployStackIfChanged",
+      { stack: t.id },
+      { timeout_ms: DEPLOY_TIMEOUT_MS },
+    );
+    if (!update.success) {
+      throw new Error(`Komodo update ${update._id?.$oid} failed`);
+    }
+    (update.no_op ? alreadyCurrent : deployed).push(t.name);
+    console.log(`  -> ${t.name}: ${update.no_op ? "already current" : "deployed"}`);
+  } catch (err) {
+    const msg =
+      err && typeof err === "object" && "result" in err
+        ? JSON.stringify((err as { result?: unknown }).result)
+        : err instanceof Error
+          ? err.message
+          : String(err);
+    console.log(`  -> ${t.name}: FAILED: ${msg}`);
+    failed.push({ name: t.name, error: msg });
+  }
+}
 
 function normalizeRepoPath(runDir: string, file: string): string {
   const f = file.replace(/^\.\/+/, "").trim();
