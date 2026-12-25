@@ -57,7 +57,12 @@ async function redeploy(stacks: Record<string, FakeStack>, changed: string[]) {
     },
   });
 
-  const child = Bun.spawn(["bun", `${import.meta.dir}/redeploy-modified-stacks.ts`], {
+  const child = Bun.spawn([
+    process.execPath,
+    "--preload",
+    `${import.meta.dir}/fast-polling.preload.ts`,
+    `${import.meta.dir}/redeploy-modified-stacks.ts`,
+  ], {
     env: {
       PATH: process.env.PATH,
       KOMODO_URL: server.url.origin,
