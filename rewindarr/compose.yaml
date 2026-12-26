@@ -1,6 +1,6 @@
 services:
   rewindarr:
-    image: ghcr.io/raunot/rewindarr:5.20.0@sha256:1868aadbb1bd452b79ce85c55ff4a8372713c814b285811a5198af8d9567b87d
+    image: ghcr.io/raunot/rewindarr:5.21.0@sha256:e426df40d17175b8ca2c0afe6f8769f850b9954f2451585ae281b48da95d0105
     container_name: rewindarr
     volumes:
       - type: bind
