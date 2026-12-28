@@ -1,6 +1,6 @@
 services:
   jellyplex-watched:
-    image: luigi311/jellyplex-watched:9.0.0@sha256:f7174e8a53fb5782a81e5cddf4ede5406eed7577c171406cab3de73bffb2c6c7
+    image: luigi311/jellyplex-watched:9.1.0@sha256:7cb78dcdd3d62a898aafd07a1922f0042bc9d6c4399fd98feb81e61d3973ca0d
     container_name: jellyplex-watched
     volumes:
       - /volume1/docker/jellyplex-watched:/app/data
