@@ -1,5 +1,5 @@
 x-icloudpd-common: &icloudpd-common
-  image: icloudpd/icloudpd:1.37.0@sha256:919dd19f91e24e04176223aa3732bff933ee3ef7156c51ccd210b454796cb591
+  image: icloudpd/icloudpd:1.37.1@sha256:a895e3c4d1bdf6459d396ee7cdbf39a494a6937836468b4a1fc094e6dc7714c8
   user: 1026:100
   environment:
     TZ: America/Santiago
